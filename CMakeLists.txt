@@ -13,14 +13,46 @@ set(CMAKE_AUTOUIC_SEARCH_PATHS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/ui"
 )
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Network)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Network)
 
 set(PROJECT_SOURCES
     src/main.cpp
+
     src/ui/mainwindow.cpp
     src/ui/mainwindow.ui
     include/ui/mainwindow.h
+
+    src/network/Client.cpp
+    src/network/ClientConnection.cpp
+    src/network/ClientController.cpp
+    src/network/GameController.cpp
+    src/network/Message.cpp
+    src/network/Server.cpp
+    include/network/Client.h
+    include/network/ClientConnection.h
+    include/network/ClientController.h
+    include/network/GameController.h
+    include/network/Message.h
+    include/network/MessageType.h
+    include/network/Server.h
+
+    src/game/ChatMessage.cpp
+    src/game/DeadBody.cpp
+    src/game/GameMap.cpp
+    src/game/GameState.cpp
+    src/game/Player.cpp
+    src/game/Task.cpp
+    src/game/VotingSession.cpp
+    src/game/tasks/WireTask.cpp
+    include/game/ChatMessage.h
+    include/game/DeadBody.h
+    include/game/GameMap.h
+    include/game/GameState.h
+    include/game/GameTypes.h
+    include/game/Player.h
+    include/game/Task.h
+    include/game/VotingSession.h
 )
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
@@ -47,6 +79,7 @@ target_include_directories(AmongUs PRIVATE
 
 target_link_libraries(AmongUs PRIVATE
     Qt${QT_VERSION_MAJOR}::Widgets
+    Qt${QT_VERSION_MAJOR}::Network
 )
 
 if(QT_VERSION VERSION_LESS 6.1.0)
