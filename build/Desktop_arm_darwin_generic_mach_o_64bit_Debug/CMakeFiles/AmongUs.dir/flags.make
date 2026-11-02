@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/clang++
 CXX_DEFINES = -DQT_CORE_LIB -DQT_GUI_LIB -DQT_QML_DEBUG -DQT_WIDGETS_LIB
 
-CXX_INCLUDES = -I/Users/nikola/Documents/Projekti/AmongUs/build/Desktop_arm_darwin_generic_mach_o_64bit_Debug/AmongUs_autogen/include -isystem /opt/homebrew/lib/QtCore.framework/Headers -iframework /opt/homebrew/lib -isystem /opt/homebrew/share/qt/mkspecs/macx-clang -isystem /opt/homebrew/include -isystem /opt/homebrew/lib/QtWidgets.framework/Headers -isystem /opt/homebrew/lib/QtGui.framework/Headers
+CXX_INCLUDES = -I/Users/nikola/Documents/Projekti/AmongUs/build/Desktop_arm_darwin_generic_mach_o_64bit_Debug/AmongUs_autogen/include -I/Users/nikola/Documents/Projekti/AmongUs/include -I/Users/nikola/Documents/Projekti/AmongUs/include/ui -isystem /opt/homebrew/lib/QtCore.framework/Headers -iframework /opt/homebrew/lib -isystem /opt/homebrew/share/qt/mkspecs/macx-clang -isystem /opt/homebrew/include -isystem /opt/homebrew/lib/QtWidgets.framework/Headers -isystem /opt/homebrew/lib/QtGui.framework/Headers
 
 CXX_FLAGSarm64 = -g -std=gnu++17 -arch arm64 -fcolor-diagnostics
 

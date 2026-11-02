@@ -8,10 +8,10 @@ file(REMOVE_RECURSE
   "AmongUs_autogen/timestamp"
   "CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.o"
   "CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.o.d"
-  "CMakeFiles/AmongUs.dir/main.cpp.o"
-  "CMakeFiles/AmongUs.dir/main.cpp.o.d"
-  "CMakeFiles/AmongUs.dir/mainwindow.cpp.o"
-  "CMakeFiles/AmongUs.dir/mainwindow.cpp.o.d"
+  "CMakeFiles/AmongUs.dir/src/main.cpp.o"
+  "CMakeFiles/AmongUs.dir/src/main.cpp.o.d"
+  "CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o"
+  "CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o.d"
 )
 
 # Per-language clean rules from dependency scanning.

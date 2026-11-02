@@ -1,5 +1,5 @@
 file(REMOVE_RECURSE
-  "AmongUs_autogen/include/ui_mainwindow.h"
+  "AmongUs_autogen/include/forms/ui_mainwindow.h"
   "AmongUs_autogen/mocs_compilation.cpp"
   "AmongUs_autogen/timestamp"
   "CMakeFiles/AmongUs_autogen"

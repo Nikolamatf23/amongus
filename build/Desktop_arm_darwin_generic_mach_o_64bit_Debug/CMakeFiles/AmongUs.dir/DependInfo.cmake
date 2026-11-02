@@ -10,8 +10,8 @@ set(CMAKE_DEPENDS_LANGUAGES
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "" "AmongUs_autogen/timestamp" "custom" "AmongUs_autogen/deps"
   "/Users/nikola/Documents/Projekti/AmongUs/build/Desktop_arm_darwin_generic_mach_o_64bit_Debug/AmongUs_autogen/mocs_compilation.cpp" "CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.o" "gcc" "CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.o.d"
-  "/Users/nikola/Documents/Projekti/AmongUs/main.cpp" "CMakeFiles/AmongUs.dir/main.cpp.o" "gcc" "CMakeFiles/AmongUs.dir/main.cpp.o.d"
-  "/Users/nikola/Documents/Projekti/AmongUs/mainwindow.cpp" "CMakeFiles/AmongUs.dir/mainwindow.cpp.o" "gcc" "CMakeFiles/AmongUs.dir/mainwindow.cpp.o.d"
+  "/Users/nikola/Documents/Projekti/AmongUs/src/main.cpp" "CMakeFiles/AmongUs.dir/src/main.cpp.o" "gcc" "CMakeFiles/AmongUs.dir/src/main.cpp.o.d"
+  "/Users/nikola/Documents/Projekti/AmongUs/src/ui/mainwindow.cpp" "CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o" "gcc" "CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

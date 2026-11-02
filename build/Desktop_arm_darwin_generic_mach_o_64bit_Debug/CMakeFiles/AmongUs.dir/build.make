@@ -93,46 +93,46 @@ CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.s"
 	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/nikola/Documents/Projekti/AmongUs/build/Desktop_arm_darwin_generic_mach_o_64bit_Debug/AmongUs_autogen/mocs_compilation.cpp -o CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.s
 
-CMakeFiles/AmongUs.dir/main.cpp.o: CMakeFiles/AmongUs.dir/flags.make
-CMakeFiles/AmongUs.dir/main.cpp.o: /Users/nikola/Documents/Projekti/AmongUs/main.cpp
-CMakeFiles/AmongUs.dir/main.cpp.o: CMakeFiles/AmongUs.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/nikola/Documents/Projekti/AmongUs/build/Desktop_arm_darwin_generic_mach_o_64bit_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/AmongUs.dir/main.cpp.o"
-	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/AmongUs.dir/main.cpp.o -MF CMakeFiles/AmongUs.dir/main.cpp.o.d -o CMakeFiles/AmongUs.dir/main.cpp.o -c /Users/nikola/Documents/Projekti/AmongUs/main.cpp
+CMakeFiles/AmongUs.dir/src/main.cpp.o: CMakeFiles/AmongUs.dir/flags.make
+CMakeFiles/AmongUs.dir/src/main.cpp.o: /Users/nikola/Documents/Projekti/AmongUs/src/main.cpp
+CMakeFiles/AmongUs.dir/src/main.cpp.o: CMakeFiles/AmongUs.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/nikola/Documents/Projekti/AmongUs/build/Desktop_arm_darwin_generic_mach_o_64bit_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/AmongUs.dir/src/main.cpp.o"
+	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/AmongUs.dir/src/main.cpp.o -MF CMakeFiles/AmongUs.dir/src/main.cpp.o.d -o CMakeFiles/AmongUs.dir/src/main.cpp.o -c /Users/nikola/Documents/Projekti/AmongUs/src/main.cpp
 
-CMakeFiles/AmongUs.dir/main.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/AmongUs.dir/main.cpp.i"
-	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/nikola/Documents/Projekti/AmongUs/main.cpp > CMakeFiles/AmongUs.dir/main.cpp.i
+CMakeFiles/AmongUs.dir/src/main.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/AmongUs.dir/src/main.cpp.i"
+	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/nikola/Documents/Projekti/AmongUs/src/main.cpp > CMakeFiles/AmongUs.dir/src/main.cpp.i
 
-CMakeFiles/AmongUs.dir/main.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/AmongUs.dir/main.cpp.s"
-	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/nikola/Documents/Projekti/AmongUs/main.cpp -o CMakeFiles/AmongUs.dir/main.cpp.s
+CMakeFiles/AmongUs.dir/src/main.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/AmongUs.dir/src/main.cpp.s"
+	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/nikola/Documents/Projekti/AmongUs/src/main.cpp -o CMakeFiles/AmongUs.dir/src/main.cpp.s
 
-CMakeFiles/AmongUs.dir/mainwindow.cpp.o: CMakeFiles/AmongUs.dir/flags.make
-CMakeFiles/AmongUs.dir/mainwindow.cpp.o: /Users/nikola/Documents/Projekti/AmongUs/mainwindow.cpp
-CMakeFiles/AmongUs.dir/mainwindow.cpp.o: CMakeFiles/AmongUs.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/nikola/Documents/Projekti/AmongUs/build/Desktop_arm_darwin_generic_mach_o_64bit_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/AmongUs.dir/mainwindow.cpp.o"
-	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/AmongUs.dir/mainwindow.cpp.o -MF CMakeFiles/AmongUs.dir/mainwindow.cpp.o.d -o CMakeFiles/AmongUs.dir/mainwindow.cpp.o -c /Users/nikola/Documents/Projekti/AmongUs/mainwindow.cpp
+CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o: CMakeFiles/AmongUs.dir/flags.make
+CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o: /Users/nikola/Documents/Projekti/AmongUs/src/ui/mainwindow.cpp
+CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o: CMakeFiles/AmongUs.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/nikola/Documents/Projekti/AmongUs/build/Desktop_arm_darwin_generic_mach_o_64bit_Debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o"
+	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o -MF CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o.d -o CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o -c /Users/nikola/Documents/Projekti/AmongUs/src/ui/mainwindow.cpp
 
-CMakeFiles/AmongUs.dir/mainwindow.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/AmongUs.dir/mainwindow.cpp.i"
-	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/nikola/Documents/Projekti/AmongUs/mainwindow.cpp > CMakeFiles/AmongUs.dir/mainwindow.cpp.i
+CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.i"
+	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/nikola/Documents/Projekti/AmongUs/src/ui/mainwindow.cpp > CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.i
 
-CMakeFiles/AmongUs.dir/mainwindow.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/AmongUs.dir/mainwindow.cpp.s"
-	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/nikola/Documents/Projekti/AmongUs/mainwindow.cpp -o CMakeFiles/AmongUs.dir/mainwindow.cpp.s
+CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.s"
+	/usr/bin/clang++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/nikola/Documents/Projekti/AmongUs/src/ui/mainwindow.cpp -o CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.s
 
 # Object files for target AmongUs
 AmongUs_OBJECTS = \
 "CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.o" \
-"CMakeFiles/AmongUs.dir/main.cpp.o" \
-"CMakeFiles/AmongUs.dir/mainwindow.cpp.o"
+"CMakeFiles/AmongUs.dir/src/main.cpp.o" \
+"CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o"
 
 # External object files for target AmongUs
 AmongUs_EXTERNAL_OBJECTS =
 
 AmongUs.app/Contents/MacOS/AmongUs: CMakeFiles/AmongUs.dir/AmongUs_autogen/mocs_compilation.cpp.o
-AmongUs.app/Contents/MacOS/AmongUs: CMakeFiles/AmongUs.dir/main.cpp.o
-AmongUs.app/Contents/MacOS/AmongUs: CMakeFiles/AmongUs.dir/mainwindow.cpp.o
+AmongUs.app/Contents/MacOS/AmongUs: CMakeFiles/AmongUs.dir/src/main.cpp.o
+AmongUs.app/Contents/MacOS/AmongUs: CMakeFiles/AmongUs.dir/src/ui/mainwindow.cpp.o
 AmongUs.app/Contents/MacOS/AmongUs: CMakeFiles/AmongUs.dir/build.make
 AmongUs.app/Contents/MacOS/AmongUs: /opt/homebrew/lib/QtWidgets.framework/Versions/A/QtWidgets
 AmongUs.app/Contents/MacOS/AmongUs: /opt/homebrew/lib/QtGui.framework/Versions/A/QtGui
