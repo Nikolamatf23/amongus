@@ -9,9 +9,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Qt traži .ui fajlove u folderu forms/
 set(CMAKE_AUTOUIC_SEARCH_PATHS
-    "${CMAKE_CURRENT_SOURCE_DIR}/forms"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/ui"
 )
 
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
@@ -20,8 +19,8 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 set(PROJECT_SOURCES
     src/main.cpp
     src/ui/mainwindow.cpp
+    src/ui/mainwindow.ui
     include/ui/mainwindow.h
-    forms/mainwindow.ui
 )
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
