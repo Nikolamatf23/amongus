@@ -1,16 +1,5 @@
 {
     "cmake.configureOnOpen": true,
-    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
-    "C_Cpp.default.mergeConfigurations": true,
-    "C_Cpp.default.compilerPath": "/usr/bin/c++",
-    "C_Cpp.default.cppStandard": "c++17",
-    "C_Cpp.default.includePath": [
-        "${workspaceFolder}/include",
-        "${workspaceFolder}/include/ui",
-        "/usr/include/x86_64-linux-gnu/qt5",
-        "/usr/include/x86_64-linux-gnu/qt5/QtCore",
-        "/usr/include/x86_64-linux-gnu/qt5/QtGui",
-        "/usr/include/x86_64-linux-gnu/qt5/QtWidgets",
-        "/usr/include/x86_64-linux-gnu/qt5/QtNetwork"
-    ]
+    "cmake.buildDirectory": "${workspaceFolder}/build/qt6",
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
 }
