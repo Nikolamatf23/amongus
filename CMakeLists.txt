@@ -41,6 +41,7 @@ set(PROJECT_SOURCES
     src/game/DeadBody.cpp
     src/game/GameMap.cpp
     src/game/GameState.cpp
+    src/game/Message.cpp
     src/game/Player.cpp
     src/game/Task.cpp
     src/game/VotingSession.cpp
@@ -50,6 +51,8 @@ set(PROJECT_SOURCES
     include/game/GameMap.h
     include/game/GameState.h
     include/game/GameTypes.h
+    include/game/Message.h
+    include/game/MessageTypes.h
     include/game/Player.h
     include/game/Task.h
     include/game/VotingSession.h
