@@ -20,12 +20,6 @@
 
 #include <QMainWindow>
 
-QT_BEGIN_NAMESPACE
-namespace Ui {
-class MainWindow;
-}
-QT_END_NAMESPACE
-
 class QStackedWidget;
 
 class StartScreen;
@@ -45,7 +39,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget *parent = nullptr);
+    explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
 private slots:
@@ -57,8 +51,6 @@ private:
     // Postaje slot kad GamePhase bude definisan (game/GameTypes.h).
     // connect() preko pokazivaca na funkciju radi i ovako.
     void onPhaseChanged(GamePhase ph);
-
-    Ui::MainWindow *ui;
 
     // ---- ekrani ----
     QStackedWidget* m_stack  = nullptr;

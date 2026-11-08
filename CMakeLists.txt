@@ -20,7 +20,6 @@ set(PROJECT_SOURCES
     src/main.cpp
 
     src/ui/mainwindow.cpp
-    src/ui/mainwindow.ui
     src/ui/StartScreen.cpp
     src/ui/LobbyScreen.cpp
     src/ui/ChatWidget.cpp
