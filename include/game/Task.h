@@ -12,6 +12,12 @@ class Task : public QObject
 {
     Q_OBJECT
 
+private:
+    int     m_id;
+    QString m_name;
+    QPointF m_stationPos;
+    bool    m_completed = false;
+
 public:
     Task(int id,
          const QString& name,
@@ -32,11 +38,7 @@ public:
 signals:
     void completed(int taskId);
 
-private:
-    int     m_id;
-    QString m_name;
-    QPointF m_stationPos;
-    bool    m_completed = false;
+
 };
 
 #endif
