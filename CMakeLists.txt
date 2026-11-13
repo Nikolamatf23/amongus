@@ -55,6 +55,7 @@ set(PROJECT_SOURCES
     include/game/MessageTypes.h
     include/game/Player.h
     include/game/Task.h
+    include/game/tasks/WireTask.h
     include/game/VotingSession.h
 )
 

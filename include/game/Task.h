@@ -39,8 +39,6 @@ public:
     // Postavlja m_completed i emituje completed(id) - samo prvi put.
     void markCompleted();
 
-
-    // Fabrika obrazac
     // Ovde pravimo Task zadate vrste
 
     static Task* create(TaskType type,
