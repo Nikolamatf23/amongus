@@ -1,0 +1,37 @@
+#ifndef GAME_STATE_H
+#define GAME_STATE_H
+
+
+#include "game/DeadBody.h"
+#include "game/GameTypes.h"
+#include "game/Player.h"
+
+#include<QMap>
+
+class GameMap;
+
+class GameState
+{
+public:
+    explicit GameState(GameMap* map=nullptr);
+    ~GameState();
+
+    GameState(const GameState& other)=delete;
+    GameState& operator=(const GameState& other)=delete;
+
+
+    // gore metode za playera, dole za task
+
+
+
+private:
+    QMap<int,Player> m_players;
+    QVector<DeadBody> m_bodies;
+    GamePhase m_phase=GamePhase::Lobby;
+    GameMap* m_map=nullptr;
+
+    mutable int m_tasksDone=0;
+    mutable int m_tasksTotal=0;
+};
+
+#endif
