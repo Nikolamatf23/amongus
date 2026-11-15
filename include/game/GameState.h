@@ -19,6 +19,9 @@ public:
     GameState(const GameState& other)=delete;
     GameState& operator=(const GameState& other)=delete;
 
+    void addPlayer(const Player& p);
+    void removePlayer(int id);
+
 
     // gore metode za playera, dole za task
 

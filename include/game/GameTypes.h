@@ -2,6 +2,11 @@
 #define GAME_TYPES_H
 
 
+
+constexpr int MIN_PLAYERS=4;
+constexpr int MAX_PLAYERS=10;
+
+
 enum class Role{
     Crewmate,
     Impostor

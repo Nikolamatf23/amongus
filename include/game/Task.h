@@ -49,6 +49,7 @@ public:
 
 
 
+
 signals:
     void completed(int taskId);
 
