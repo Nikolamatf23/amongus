@@ -22,6 +22,14 @@ public:
     void addPlayer(const Player& p);
     void removePlayer(int id);
 
+    Player* player(int id);
+    const Player* player(int id)const;
+
+    QList<Player> players() const;
+    QList<Player> alivePlayers() const;
+
+
+
 
     // gore metode za playera, dole za task
 
