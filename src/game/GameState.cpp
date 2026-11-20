@@ -72,20 +72,22 @@ void GameState::addPlayer(const Player& p)
         const QVector<QPointF> spawns=m_map->spawnPoints();
 
         for(const QPointF& spawn : spawns){
-            bool isFree=false;
+            bool isFree=true;
             for(const Player& other : m_players){
-                if(other.pos()!=spawn){
-                    isFree=true;
+                if(other.pos()==spawn){
+                    isFree=false;
                     break;
                 }
             }
 
             if(isFree){
                 copy.setPos(spawn);
-                return;
+                break;
             }
         }
     }
+
+    m_players.insert(copy.id(),copy);
 }
 
 void GameState::removePlayer(int id)
@@ -134,5 +136,3 @@ QList<Player> GameState::alivePlayers() const
 }
 
 
-
-// gore metode za Playera, dole za task

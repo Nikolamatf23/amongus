@@ -34,11 +34,7 @@ bool Task::isCompleted() const
 
 void Task::markCompleted()
 {
-    if (m_completed) {
-        return;               // signal samo jednom
-    }
-    m_completed = true;
-    emit completed(m_id);
+    m_completed=true;
 }
 
 
@@ -57,6 +53,30 @@ Task* Task::create(TaskType type,
     }
 
     return nullptr;
+}
+
+
+QString Task::typeToString(TaskType type)
+{
+
+    switch(type){
+    case TaskType::WireTask:
+        return QStringLiteral("WireTask");
+
+        // za sad ovoliko dok se ne dodaju jos taskova
+    }
+
+    return QString();
+}
+
+bool Task::typeFromString(const QString& text,TaskType& out)
+{
+    if(text==QLatin1String("WireTask")){
+        out=TaskType::WireTask;
+        return true;
+    }
+
+    return false;
 }
 
 

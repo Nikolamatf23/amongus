@@ -31,8 +31,6 @@ public:
 
 
 
-    // gore metode za playera, dole za task
-
 
 
 private:

@@ -47,11 +47,8 @@ public:
                         const QPointF& stationPos,
                         QObject* parent=nullptr);
 
-
-
-
-signals:
-    void completed(int taskId);
+    static QString typeToString(TaskType type);
+    static bool typeFromString(const QString& text,TaskType& type);
 
 
 
