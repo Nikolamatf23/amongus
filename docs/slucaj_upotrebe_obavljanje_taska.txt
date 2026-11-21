@@ -1,0 +1,68 @@
+Slučaj upotrebe obavljanje taska:
+
+Kratak opis:
+
+Igrač prilazi stanici jednog od svojih taskova i rešava mini-igru tog taska. Aplikacija obaveštava Server da je task obavljen. Server proverava obaveštenje, beleži task kao završen i obaveštava sve igrače o novom napretku posade. Ako je to bio poslednji task posade, posada pobeđuje.
+
+Akteri:
+
+Igrač (uloga: član posade; stanje: živ/mrtav) - prilazi stanici, rešava mini-igru i obavlja task
+
+Preduslovi:
+
+Aplikacija je aktivna i host je pokrenuo server. Igrač je povezan na server i igra je u toku (ne traje sastanak). Igrač je član posade i ima bar jedan neobavljen task.
+
+Postuslovi:
+
+Task je zabeležen kao obavljen na Serveru i kod svih igrača. Napredak posade je uvećan. Ako je to bio poslednji neobavljen task posade, igra je završena pobedom posade.
+
+Osnovni tok:
+
+1. Igrač se kreće po mapi i prilazi stanici jednog od svojih neobavljenih taskova.
+2. Aplikacija proverava da li je Igrač dovoljno blizu stanice.
+   2.1. Ako jeste, dugme "Use" postaje aktivno.
+   2.2. Ako nije, dugme "Use" ostaje neaktivno i prelazi se na korak 1.
+3. Igrač klikne na dugme "Use".
+4. Aplikacija otvara prozor sa mini-igrom tog taska (npr. spajanje žica).
+5. Igrač rešava mini-igru.
+   5.1. Igrač prevlači žicu sa leve strane na jedno od polja na desnoj strani.
+      5.1.1. Ako je polje iste boje kao žica, žica ostaje spojena.
+      5.1.2. Ako polje nije iste boje kao žica, žica se vraća na početak.
+   5.2. Ako sve žice još nisu spojene, prelazi se na korak 5.1.
+6. Aplikacija prikazuje poruku da je task uspešno obavljen i posle kratkog vremena zatvara prozor sa mini-igrom.
+7. Aplikacija šalje Serveru obaveštenje da je Igrač obavio task.
+8. Server prima obaveštenje od Aplikacije.
+   8.1. Ako igra nije u toku, ili Igrač nije član posade, ili task ne pripada Igraču, ili je task već obavljen, ili Igrač nije blizu stanice tog taska:
+      8.1.1. Server odbacuje obaveštenje i task ostaje neobavljen.
+      8.1.2. Slučaj upotrebe se završava.
+   8.2. U suprotnom, Server beleži da je task obavljen i uvećava ukupan napredak posade.
+9. Server proverava da li su obavljeni svi taskovi svih članova posade.
+   9.1. Ako jesu:
+      9.1.1. Server proglašava pobedu posade i šalje svim aplikacijama obaveštenje o kraju igre.
+      9.1.2. Aplikacije svim igračima prikazuju ekran sa pobedom posade i ulogama svih igrača.
+   9.2. Ako nisu:
+      9.2.1. Server šalje svim aplikacijama novo stanje igre.
+      9.2.2. Aplikacija Igrača označava task kao obavljen, uklanja oznaku tog taska sa mape i dugme "Use" za tu stanicu ostaje neaktivno.
+      9.2.3. Aplikacije svih igrača ažuriraju traku napretka posade.
+
+Alternativni tokovi:
+
+A1: Neočekivani izlaz iz aplikacije. Ukoliko u bilo kom trenutku Igrač izađe iz aplikacije, započeta mini-igra se ne čuva i task ostaje neobavljen. Aplikacija Igrača vraća na početni meni (pritisnuto dugme izađi iz igre). A ako je zatvorio aplikaciju, ona se skroz zaustavi.
+A2: Odustajanje od mini-igre. Ukoliko u koraku 5 Igrač zatvori prozor sa mini-igrom pre nego što je reši, Aplikacija ne šalje ništa Serveru i task ostaje neobavljen. Igrač kasnije može ponovo da započne task od koraka 1, a mini-igra kreće ispočetka.
+A3: Početak sastanka. Ukoliko u koraku 5 neki igrač prijavi telo ili sazove hitan sastanak, Aplikacija zatvara prozor sa mini-igrom i prikazuje sastanak. Task ostaje neobavljen.
+A4: Igrač je ubijen tokom mini-igre. Ukoliko je Igrač ubijen dok rešava mini-igru, Aplikacija zatvara prozor sa mini-igrom. Igrač kao duh može ponovo da započne task od koraka 1.
+A5: Prekid veze sa serverom. Ukoliko se u koraku 7 prekine veza sa Serverom, obaveštenje ne stiže do Servera i task ostaje neobavljen. Aplikacija prikazuje poruku da je veza prekinuta i vraća Igrača na početni meni.
+
+Podtokovi:
+
+/
+
+Specijalni zahtevi:
+
+Aplikacija je povezana sa internetom radi komunikacije sa Serverom. Samo Server odlučuje da li je task obavljen. Aplikacija sama ne može da označi task kao obavljen dok to Server ne potvrdi.
+
+Dodatne informacije:
+
+Server sadrži informaciju koje taskove ima svaki igrač, gde se nalaze njihove stanice i koji su taskovi već obavljeni.
+I mrtvi članovi posade (duhovi) mogu da obavljaju taskove i njihovi taskovi se računaju u napredak posade.
+Impostor ima lažne taskove koji služe samo za prikrivanje, ne može da ih obavi i oni se ne računaju u napredak posade.
