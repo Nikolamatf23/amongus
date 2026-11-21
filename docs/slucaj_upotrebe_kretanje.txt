@@ -1,0 +1,74 @@
+Slučaj upotrebe — Kretanje po mapi
+
+Kratki opis
+
+Živ igrač pomera svoj lik po mapi tasterima W, A, S, D ili strelicama. Aplikacija od pritisnutih tastera pravi smer kretanja i šalje ga Serveru samo kada se smer promeni. Server pomera igrače u svom ciklusu, proverava da li nova pozicija pripada prohodnom delu mape i redovno šalje pozicije svih igrača svim aplikacijama, koje ih prikazuju na mapi.
+
+Akteri
+
+- Igrač (stanje: živ) — pomera svoj lik po mapi.
+- Ostali igrači — vide promenu pozicije tog igrača na svojim mapama.
+
+Preduslovi
+
+Partija je u toku i nalazi se u fazi igranja (nije u toku sastanak, diskusija ni glasanje). Igrač je živ. Aplikacija je uspešno registrovala UDP vezu sa Serverom.
+
+Postuslovi
+
+Pozicija igrača na Serveru je promenjena u skladu sa smerom kretanja i nalazi se na prohodnom delu mape. Sve aplikacije prikazuju igrača na novoj poziciji.
+
+Osnovni tok
+
+1. Igrač pritiska ili pušta neki od tastera za kretanje.
+   1.1. Aplikacija pamti koji su tasteri za kretanje trenutno pritisnuti.
+   1.2. Aplikacija od pritisnutih tastera računa smer kretanja i normalizuje ga, tako da kretanje dijagonalno nije brže od kretanja pravo.
+
+2. Aplikacija proverava da li treba poslati smer.
+   2.1. Ako partija nije u fazi igranja ili igrač nije živ, aplikacija zaustavlja kretanje (prelazi se na alternativni tok A1).
+   2.2. Ako je smer isti kao poslednji poslati, aplikacija ništa ne šalje i vraća se na korak 1.
+
+3. Aplikacija šalje Serveru novi smer kretanja preko UDP-a i pamti ga kao poslednji poslati smer.
+
+4. Server proverava primljeni smer.
+   4.1. Server proverava da li je poruka stigla sa adrese i porta koje je igrač registrovao, da li pripada trenutnoj fazi igre i da li je novija od poslednje primljene poruke tog igrača.
+   4.2. Server proverava da li je partija u fazi igranja, da li je igrač živ i da li su vrednosti smera ispravni brojevi.
+   4.3. Ako poruka ne prođe proveru, Server je odbacuje i igrač nastavlja kretanje u poslednjem prihvaćenom smeru.
+   4.4. Ako je poruka ispravna, Server pamti novi smer kretanja igrača.
+
+5. Server pomera igrače u svom ciklusu (na svakih 20 ms).
+   5.1. Za svakog živog igrača Server računa sledeću poziciju na osnovu zapamćenog smera, brzine kretanja (180 px/s) i proteklog vremena.
+   5.2. Server proverava na maski mape da li igrač na sledećoj poziciji staje na prohodan deo mape.
+   5.3. Ako je pozicija prohodna, Server pomera igrača. U suprotnom igrač ostaje na mestu.
+
+6. Server šalje pozicije svim aplikacijama (na svakih 50 ms).
+   6.1. Server pravi poruku sa pozicijama svih igrača, oznakom trenutne faze i rednim brojem poruke.
+   6.2. Server šalje poruku preko UDP-a aplikaciji igrača koji se kreće i aplikacijama svih ostalih igrača.
+
+7. Aplikacije prikazuju nove pozicije.
+   7.1. Aplikacija odbacuje poruku ako pripada staroj fazi ili ako je starija od poslednje primljene poruke sa pozicijama.
+   7.2. Aplikacija postavlja svakog igrača na novu poziciju, okreće ga u smeru kretanja i prikazuje animaciju hoda dok se igrač pomera.
+   7.3. Dok igrač drži tastere za kretanje, ponavljaju se koraci 5–7, a pri svakoj promeni tastera korak 1.
+
+Alternativni tok
+
+A1 — Kretanje se zaustavlja. Ako igrač pusti sve tastere, prozor igre izgubi fokus, igrač pogine ili počne sastanak, aplikacija briše zapamćene tastere i šalje Serveru smer (0, 0). Server pamti nulti smer i igrač ostaje na mestu.
+
+A2 — Igrač udara u zid. Ako sledeća pozicija u koraku 5.2 nije prohodna, Server ne pomera igrača. Igrač stoji uz zid dok ne promeni smer.
+
+A3 — Poruka sa smerom se izgubi ili stigne kasno. Pošto se UDP poruke ne potvrđuju, poruka može da se izgubi ili da stigne posle novije poruke. Server odbacuje zastarele poruke u koraku 4.1, a igrač se kreće u poslednjem smeru koji je Server prihvatio sve dok aplikacija ne pošalje sledeću promenu smera.
+
+A4 — UDP veza još nije registrovana. Ako aplikacija još nije dobila od Servera potvrdu UDP registracije, poruke sa smerom se ne šalju. Aplikacija ponavlja registraciju na svakih 300 ms, a ako registracija ne uspe, prikazuje grešku.
+
+A5 — Igrač napušta partiju. Server uklanja igrača iz partije i on se više ne nalazi u porukama sa pozicijama, pa ga aplikacije ostalih igrača uklanjaju sa mape.
+
+Podtokovi
+
+/
+
+Specijalni zahtevi
+
+Aplikacije i server moraju biti povezani na mrežu. Smer kretanja i pozicije šalju se preko UDP-a, jer se šalju često i važna je samo najnovija vrednost, pa izgubljena poruka ne mora ponovo da se šalje. Odluku o poziciji igrača uvek donosi Server, a aplikacija šalje samo smer kretanja, tako da igrač ne može sam da postavi svoju poziciju niti da prođe kroz zid.
+
+Dodatne informacije
+
+Server čuva poziciju i smer kretanja svakog igrača. Prohodni delovi mape određeni su maskom mape: svetli pikseli su prohodni, tamni nisu. Server proverava ceo krug oko igrača (poluprečnik igrača), a ne samo jednu tačku. Pored poruka sa pozicijama, Server na svakih 200 ms šalje i celo stanje igre preko TCP-a, ali aplikacije iz njega ne preuzimaju pozicije postojećih igrača, nego samo pozicije novih igrača.
