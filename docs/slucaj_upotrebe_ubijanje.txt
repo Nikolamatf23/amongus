@@ -1,0 +1,66 @@
+Slučaj upotrebe: Ubijanje
+
+
+Kratki opis:
+Igrač sa ulogom impostora ubija jednog člana posade koji se nalazi u njegovoj blizini. Aplikacija impostoru omogućava dugme za ubijanje samo kada postoji validna meta, a Server proverava zahtev i potvrđuje ubistvo. Na mestu ubistva ostaje telo žrtve, a žrtva postaje duh.
+
+
+Akteri:
+* Igrač (uloga: impostor, stanje: živ) – pokreće ubistvo
+* Igrač (uloga: član posade, stanje: živ) – meta ubistva
+* Ostali igrači – primaju obaveštenje o promeni stanja igre
+
+
+Preduslovi:
+Partija je u toku i nalazi se u fazi igranja (nije u toku sastanak, diskusija ni glasanje). Igrač koji ubija je živ i ima ulogu impostora. Vreme čekanja (cooldown) za ubijanje je isteklo. Najmanje jedan živ član posade nalazi se u dometu ubijanja.
+
+
+Postuslovi:
+Žrtva je označena kao mrtva, a na mestu gde je stajala postavljeno je njeno telo. Impostoru je ponovo pokrenuto vreme čekanja. Svi igrači vide ažurirano stanje igre. Ako je ubistvo ispunilo uslov za pobedu impostora, partija se završava pobedom impostora.
+
+
+Osnovni tok:
+1. Igrač (impostor) se kreće po mapi i približava se članu posade.
+2. Aplikacija prima od Servera stanje igre, u kome stoji da li je neka meta u dometu ubijanja i koja je najbliža.
+   2.1. Ukoliko nijedna meta nije u dometu ili vreme čekanja nije isteklo.
+      2.1.1. Dugme za ubijanje je onemogućeno.
+      2.1.2. Igrač nastavlja kretanje i vraća se na korak 1.
+3. Aplikacija omogućava dugme za ubijanje.
+4. Igrač klikne na dugme za ubijanje.
+5. Aplikacija šalje Serveru zahtev za ubijanje izabrane mete i odmah onemogućava dugme, kako igrač ne bi poslao isti zahtev dvaput.
+6. Server prima zahtev i proverava ga.
+   6.1. Ukoliko partija nije u fazi igranja, pošiljalac nije živ ili impostor, cooldown nije istekao, meta je i sama impostor ili meta nije dovoljno blizu.
+      6.1.1. Server odbacuje zahtev i stanje igre se ne menja.
+      6.1.2. Prelazi se na korak 10.
+7. Server označava žrtvu kao mrtvu.
+8. Server postavlja telo žrtve na mesto gde se žrtva nalazila i ponovo pokreće cooldown impostoru.
+9. Server šalje svim igračima ažurirano stanje igre.
+10. Aplikacije igrača prikazuju ažurirano stanje.
+    10.1. Ukoliko je ubistvo prihvaćeno.
+       10.1.1. U svim aplikacijama na mapi se prikazuje telo žrtve.
+       10.1.2. Aplikacija žrtve prikazuje igrača kao duha, a on od tog trenutka može da vidi i ostale duhove.
+       10.1.3. Dugme za ubijanje impostoru ostaje onemogućeno do isteka vremena čekanja.
+    10.2. Ukoliko je ubistvo odbijeno.
+       10.2.1. Dugme se ponovo omogućava ili ostaje onemogućeno, u skladu sa sledećim stanjem koje stigne od Servera.
+11. Server proverava uslove za pobedu.
+    11.1. Ukoliko je broj živih impostora jednak broju živih članova posade.
+       11.1.1. Server završava partiju i svim igračima šalje poruku o pobedi impostora.
+       11.1.2. Aplikacija prikazuje ekran kraja igre sa pobednikom i ulogama svih igrača.
+    11.2. Ukoliko uslov za pobedu nije ispunjen.
+       11.2.1. Partija se nastavlja i igrač se vraća na korak 1.
+
+
+Alternativni tok:
+– A1: Neočekivani izlaz impostora iz aplikacije: Ukoliko impostor izađe iz aplikacije ili izgubi vezu pre nego što Server obradi zahtev, zahtev se ne obrađuje i ubistvo se ne dešava. Server uklanja impostora iz partije i proverava uslove za pobedu (ako nema više živih impostora, pobeđuje posada). Aplikacija impostora se vraća na početni meni.
+– A2: Neočekivani izlaz mete iz aplikacije: Ukoliko meta napusti partiju pre obrade zahteva, Server je uklanja iz igre, zahtev se odbacuje, a ostalim igračima se šalje ažurirano stanje.
+– A3: Istovremeno ubistvo i prijava tela: Ukoliko u istom trenutku stignu zahtev za ubistvo i zahtev za početak sastanka, Server ih obrađuje redom kojim su stigli. Ako je sastanak počeo prvi, partija više nije u fazi igranja pa se zahtev za ubistvo odbacuje.
+
+Podtokovi: /
+
+
+Specijalni zahtevi:
+Aplikacija je povezana sa mrežom radi komunikacije između Servera i igrača. Odluku o ubistvu uvek donosi Server, a aplikacija igrača samo prikazuje da li je ubijanje moguće. Zahtev za ubijanje mora da stigne pouzdano, zato se šalje preko TCP-a.
+
+
+Dodatne informacije:
+Server čuva uloge svih igrača, informaciju ko je živ, položaj svakog igrača i preostalo vreme čekanja svakog impostora. Uloge se ne šalju svim igračima: članovi posade ne znaju ko je impostor, dok impostori znaju svoje saigrače. Vreme čekanja za ubijanje na početku partije iznosi 25 sekundi i isto toliko posle svakog ubistva.
