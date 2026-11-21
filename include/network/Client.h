@@ -13,8 +13,12 @@ public:
     explicit Client(QObject* parent = nullptr);
 
     void connectToHost(const QString& host, quint16 tcpPort);
+    void disconnectFromHost();
 
-    signals:
+    void send(const Message& msg);
+    bool isConnected() const;
+
+signals:
         void connected();
         void disconnected();
         void messageReceived(const Message& msg);
@@ -26,6 +30,9 @@ private slots:
         void onReadyRead();
         void onSocketError();
 private:
+    void sendTcp(const Message& msg);
+    void resetSession();
+
     QTcpSocket m_socket;
     QByteArray m_buffer;
 };
