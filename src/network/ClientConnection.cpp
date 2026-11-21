@@ -12,6 +12,23 @@ ClientConnection::ClientConnection(
     m_playerSocket(playerSocket),
     m_playerId(playerId)
 {
+    //znaci kada stigne poruke preko socket-a automatski se pali
+    //readyRead koji ce automatski da opali onReadyRead
+    // koji ce dalje da procita pristigle podatke doda ih u bafer
+    // proveri da li je stigla cela poruka
+    // uradi fromBytes
+    //i emituje-aktivira signal na serveru
+    connect(m_playerSocket,
+            &QTcpSocket::readyRead,
+            this,
+            &ClientConnection::onReadyRead);
+
+    //&QTcpSocket::disconnected
+    //Signal koji pratimo. Qt ga emituje kada se socket prekine.
+    connect(m_playerSocket,
+            &QTcpSocket::disconnected,
+            this,
+            &ClientConnection::onDisconnected);
 }
 
 int ClientConnection::playerId() const
