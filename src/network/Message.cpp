@@ -45,7 +45,12 @@ Message Message::fromBytes(const QByteArray& bytes)
 
     QJsonObject jsonObject = document.object();
 
-    MessageType type = static_cast<MessageType>(jsonObject.value("type").toInt());
+    const int rawType = jsonObject.value("type").toInt(-1);
+    if (rawType < 0 || rawType >= static_cast<int>(MessageType::Invalid)) {
+            return Message(MessageType::Invalid);
+        }
+
+    MessageType type = static_cast<MessageType>(rawType);
 
     QJsonObject messageContent = jsonObject["messageContent"].toObject();
 
