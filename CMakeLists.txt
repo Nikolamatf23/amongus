@@ -63,6 +63,8 @@ set(PROJECT_SOURCES
     include/game/Task.h
     include/game/VotingSession.h
         include/network/PlayerNetworkSession.h
+
+    ui.qrc
 )
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
