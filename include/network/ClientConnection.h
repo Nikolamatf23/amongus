@@ -3,13 +3,14 @@
 
 #include <QObject>
 #include <QTcpSocket>
+#include <QByteArray>
 #include <QHostAddress>
 
 #include "network/Message.h"
 
-// Jedna TCP veza ka jednom igracu (prva verzija: samo slanje).
 class ClientConnection : public QObject
 {
+    // Omogucava Qt signale i slotove.
     Q_OBJECT
 
 public:
@@ -21,20 +22,40 @@ public:
         QObject* parent = nullptr
         );
 
-    // GETTER: vraca ID igraca ove konekcije.
+    // getter vraca ID igraca ove konekcije.
     int playerId() const;
 
-    // METODA: pretvara Message u bajtove i salje ih ovom igracu.
+    // pretvara Message u bajtove i salje ih ovom igracu.
     void send(const Message& message);
 
-    // GETTER: vraca IP adresu povezanog klijenta.
+    // getter vraca IP adresu povezanog klijenta.
     QHostAddress get_adress() const;
 
+    signals:
+        // signla obavestava Server da je stigla kompletna poruka.
+        // ID se uzima iz ove konekcije.
+        void messageReceived(int playerId, const Message& message);
+
+    //signal obavestav Server da je ovaj igrac prekinuo vezu.
+    void disconnected(int playerId);
+
+private slots:
+    // slot cita pristigle bajtove, dopunjuje buffer
+    // i izdvaja sve kompletne poruke.
+    void onReadyRead();
+
+    // slot se aktivira kada se socket diskonektuje.
+    // Prosledjuje Server-u ID igraca koji je prekinuo vezu.
+    void onDisconnected();
+
 private:
-    // POLJE: socket za komunikaciju sa jednim klijentom.
+    // socket za komunikaciju sa jednim klijentom.
     QTcpSocket* m_playerSocket;
 
-    // POLJE: ID igraca koji je Server dodelio ovoj konekciji.
+    //cuva bajtove dok ne stigne kompletna poruka.
+    QByteArray m_buffer;
+
+    //id igraca koji je Server dodelio ovoj konekciji.
     int m_playerId;
 };
 
