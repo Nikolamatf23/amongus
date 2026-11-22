@@ -8,7 +8,6 @@
 #include "network/Message.h"
 #include "network/PlayerNetworkSession.h"
 
-// Prva verzija: samo TCP, prihvatanje konekcija.
 class Server : public QObject
 {
     Q_OBJECT
@@ -18,16 +17,31 @@ public:
 
     bool startListening(quint16 tcpPort);
 
+    void stop();
+
+    void broadcast(const Message& msg);
+    void sendTo(int playerId, const Message& msg);
+    void kick(int playerId);
+    bool trySendWithTCP(const Message& msg, MessageType type, const PlayerNetworkSession& playerNetworkSession);
+
+    bool setHostId(int playerId);
+    int hostId() const;
+    bool isHost(int playerId) const;
+
     signals:
-        void playerConnected(int playerId);
+        void messageReceived(int playerId, const Message& msg);
+    void playerConnected(int playerId);
+    void playerDisconnected(int playerId);
 
 private slots:
     void onNewConnection();
+    void onPlayerDisconnected(int playerId);
 
 private:
+    int m_hostId = -1;
+
     QTcpServer m_tcp;
 
-    // Jedan zapis po igracu.
     QMap<int, PlayerNetworkSession> m_players;
 
     int m_nextPlayerId = 1;
