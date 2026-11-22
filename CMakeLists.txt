@@ -25,12 +25,14 @@ set(PROJECT_SOURCES
     src/ui/ChatWidget.cpp
     src/ui/VotingScreen.cpp
     src/ui/GameOverScreen.cpp
+    src/ui/PlayerItem.cpp
     include/ui/mainwindow.h
     include/ui/StartScreen.h
     include/ui/LobbyScreen.h
     include/ui/ChatWidget.h
     include/ui/VotingScreen.h
     include/ui/GameOverScreen.h
+    include/ui/PlayerItem.h
 
     src/network/Client.cpp
     src/network/ClientConnection.cpp
@@ -69,6 +71,7 @@ set(PROJECT_SOURCES
         include/network/PlayerNetworkSession.h
 
     ui.qrc
+    resources.qrc
 )
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
