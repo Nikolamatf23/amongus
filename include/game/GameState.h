@@ -7,6 +7,7 @@
 #include "game/Player.h"
 
 #include<QMap>
+#include<QJsonObject>
 
 class GameMap;
 
@@ -27,6 +28,11 @@ public:
 
     QList<Player> players() const;
     QList<Player> alivePlayers() const;
+
+    GamePhase phase()const;
+    void setPhase(GamePhase phase);
+
+    QJsonObject toJson()const;
 
 
 
