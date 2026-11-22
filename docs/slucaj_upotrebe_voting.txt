@@ -1,0 +1,91 @@
+Slučaj upotrebe — Glasanje
+
+Kratki opis
+
+Glasanje se održava tokom sastanka koji je pokrenut prijavom tela ili zahtevom za hitni sastanak. Sastanak počinje diskusijom od 30 sekundi. Po isteku diskusije živi igrači mogu da glasaju za živog igrača ili da izaberu opciju „Preskoči“. Server prikuplja glasove, utvrđuje da li se neko izbacuje iz partije i šalje ishod svim igračima.
+
+Akteri
+
+- Igrač koji pokreće sastanak — prijavljuje telo ili traži hitni sastanak.
+- Živi igrači — učestvuju u diskusiji i imaju pravo glasa.
+- Mrtvi igrači — mogu da prate sastanak i vide ishod glasanja.
+
+Preduslovi
+
+Partija je u fazi igranja, sastanak nije u toku, a igrač koji pokreće sastanak je živ. Za prijavu tela potrebno je da prijavljeno telo postoji. Za hitni sastanak potrebno je da istekne vreme čekanja.
+
+Postuslovi
+
+Glasanje je završeno i sve aplikacije su dobile ishod. Ako je neko izbačen, server ga označava kao mrtvog. Server uklanja tela sa mape i zatvara sesiju glasanja. U zavisnosti od uslova za pobedu, igrači se vraćaju na mapu ili im se prikazuje ekran kraja partije.
+
+Osnovni tok
+
+1. Živi igrač pokreće sastanak.
+   1.1. Ako igrač prijavi telo, njegova aplikacija šalje serveru prijavu sa podatkom o tome koje je telo prijavljeno.
+   1.2. Ako igrač zatraži hitni sastanak, njegova aplikacija šalje serveru zahtev za hitni sastanak.
+
+2. Server proverava zahtev za sastanak.
+   2.1. U oba slučaja server proverava da li je partija u fazi igranja i da li je igrač koji je poslao zahtev živ.
+   2.2. Za prijavu tela server dodatno proverava da li prijavljeno telo postoji.
+   2.3. Za hitni sastanak server dodatno proverava da li je sastanak već u toku i da li je isteklo vreme čekanja.
+   2.4. Ako zahtev ne prođe proveru, server ga odbacuje i sastanak se ne pokreće.
+
+3. Server pokreće diskusiju.
+   3.1. Kada prihvati zahtev, server otvara sesiju glasanja i beleži koji živi igrači imaju pravo glasa.
+   3.2. Server prelazi u fazu diskusije. Aplikaciji igrača koji je pokrenuo sastanak i aplikacijama svih ostalih igrača šalje obaveštenje o početku diskusije i ažurirano stanje igre.
+   3.3. Server pokreće tajmer od 30 sekundi. Sve aplikacije prikazuju ekran sastanka i čet, a opcije za glasanje ostaju zaključane.
+
+4. Po isteku diskusije server otvara glasanje.
+   4.1. Server obaveštava sve aplikacije o početku glasanja, šalje im ažurirano stanje igre i pokreće tajmer od 45 sekundi.
+   4.2. Sve aplikacije prikazuju odbrojavanje. Glasanje je omogućeno samo živim igračima.
+
+5. Igrač bira za koga glasa ili bira opciju „Preskoči“.
+   5.1. Kada glasa igrač koji je pokrenuo sastanak, njegova aplikacija zaključava izbor i šalje glas serveru.
+   5.2. Kada glasa neko od ostalih igrača, njegova aplikacija na isti način zaključava izbor i šalje glas. Igrači sa pravom glasa koji još nisu glasali i dalje mogu da biraju.
+
+6. Server proverava svaki primljeni glas.
+   6.1. Server proverava da li je glasanje u toku, da li pošiljalac ima pravo glasa i da li je njegov glas već zabeležen.
+   6.2. Ako je glas dat igraču, server proverava da li je izabrani igrač živ i da li učestvuje u glasanju.
+   6.3. Ako je glas ispravan, server beleži izbor i proverava da li su svi igrači sa pravom glasa glasali.
+   6.4. Ako je glas neispravan, server ga odbacuje.
+
+7. Server odlučuje kada se glasanje završava.
+   7.1. Ako su svi igrači sa pravom glasa glasali, server odmah završava glasanje.
+   7.2. Ako istekne 45 sekundi, server završava glasanje sa glasovima koje je do tada prihvatio.
+   7.3. Dok ima igrača koji još mogu da glasaju i vreme nije isteklo, ponavljaju se koraci 5 i 6.
+
+8. Server prebrojava glasove i utvrđuje ishod.
+   8.1. Server prebrojava glasove za svakog igrača i glasove za opciju „Preskoči“.
+   8.2. Ako jedan igrač ima više glasova od svakog drugog igrača i od opcije „Preskoči“, server ga izbacuje i označava kao mrtvog.
+   8.3. Ako je rezultat nerešen na prvom mestu, ako opcija „Preskoči“ ima najviše glasova ili ako nema prihvaćenih glasova, niko se ne izbacuje.
+
+9. Server šalje ishod glasanja svim aplikacijama.
+   9.1. Server uklanja tela sa mape i zatvara sesiju glasanja.
+   9.2. Server šalje ishod aplikaciji igrača koji je pokrenuo sastanak i aplikacijama svih ostalih igrača.
+   9.3. Aplikacije prikazuju ko je izbačen i da li je bio impostor ili prikazuju da niko nije izbačen.
+
+10. Server proverava uslove za pobedu.
+    10.1. Ako je utvrđen pobednik, server svim aplikacijama šalje obaveštenje o kraju partije i pobedniku. Aplikacije prikazuju ekran kraja partije.
+    10.2. Ako se partija nastavlja, server svim aplikacijama šalje obaveštenje o nastavku i ažurirano stanje igre. Aplikacije vraćaju igrače na mapu.
+
+Alternativni tok
+
+A1 — Zahtev za sastanak je odbijen. Ako je sastanak već u toku, prijavljeno telo ne postoji ili još traje vreme čekanja za hitni sastanak, server odbacuje zahtev u koraku 2.4. Trenutna faza igre ostaje ista.
+
+A2 — Server prima neispravan ili ponovljen glas. Ako igrač pošalje drugi glas, glasa za igrača koji nije dostupan za izbor ili pošalje glas nakon završetka glasanja, server ga odbacuje u koraku 6.4. Već prihvaćeni glasovi ostaju zabeleženi.
+
+A3 — Glasanje se završava bez izbacivanja. Ako više igrača deli prvo mesto, ako opcija „Preskoči“ sama ima najviše glasova ili deli prvo mesto sa igračem, ili ako nema prihvaćenih glasova, server prelazi na korak 9 i šalje ishod da niko nije izbačen.
+
+A4 — Igrač napušta partiju tokom sastanka. Server ga uklanja iz sesije glasanja i briše njegov glas, kao i glasove date za njega. Ako njegov odlazak ispuni uslov za pobedu, server završava partiju. Ako je glasanje u toku i svi preostali igrači sa pravom glasa već su glasali, server prelazi na prebrojavanje glasova. U suprotnom, sastanak se nastavlja.
+
+Podtokovi
+
+/
+
+Specijalni zahtevi
+
+Aplikacije i server moraju biti povezani na mrežu. Zahtevi za sastanak, glasovi, obaveštenja o promeni faze i ishod glasanja šalju se preko TCP-a. Server proverava glasove, određuje ishod i upravlja trajanjem diskusije i glasanja. Aplikacije prikazuju preostalo vreme igračima.
+
+Dodatne informacije
+
+Server čuva glasove u memoriji, u kolekciji m_votes unutar sesije glasanja. Ključ je identifikator igrača koji je glasao, a vrednost je identifikator igrača za kojeg je glasao ili −1 ako je izabrao opciju „Preskoči“. Po završetku glasanja server prebrojava glasove i briše sesiju glasanja.
