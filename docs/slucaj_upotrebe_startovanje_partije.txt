@@ -1,0 +1,73 @@
+Slučaj upotrebe startovanje partije:
+
+Kratak opis:
+
+Igrač koji je domaćin (host) kreira lobi i pokreće server. Ostali igrači se povezuju na server i priključuju lobiju. Kada se okupi najmanje četiri igrača, host može da pokrene partiju. Server proverava da li zahtev za pokretanje šalje host i da li je ispunjen minimalan broj igrača. Ako jesu, server dodeljuje uloge i zadatke, menja fazu igre u Playing i obaveštava sve povezane aplikacije da je partija počela.
+
+Akteri:
+
+Igrač (uloga: host) - kreira lobi, čeka da se ostali igrači priključe i pokreće partiju.
+
+Ostali igrači - povezuju se na server, priključuju se lobiju i čekaju da host pokrene partiju.
+
+Server - registruje igrače, održava stanje lobija, proverava zahtev za pokretanje i započinje partiju kada su ispunjeni uslovi.
+
+Preduslovi:
+
+Aplikacija je pokrenuta. Igrač koji će biti host izabrao je opciju za kreiranje lobija. Za priključivanje ostalih igrača, server mora biti pokrenut i dostupan, a igrači moraju imati adresu servera. Igrači koji žele da učestvuju nisu već priključeni drugoj partiji.
+
+Postuslovi:
+
+Ako je pokretanje uspešno, server je dodelio uloge i zadatke igračima, promenio fazu igre iz Lobby u Playing i poslao obaveštenje o početku partije povezanim aplikacijama. Ako uslovi nisu ispunjeni, partija nije pokrenuta i lobi ostaje aktivan.
+
+Osnovni tok:
+
+1. Host u svojoj aplikaciji unosi ime i bira opciju za kreiranje lobija.
+2. Aplikacija hosta pokreće server i inicijalizuje novi lobi.
+3. Aplikacija hosta uspostavlja vezu sa lokalno pokrenutim serverom i šalje zahtev za priključivanje sa imenom hosta.
+4. Server registruje hosta kao igrača u lobiju i šalje aplikaciji potvrdu o priključivanju.
+5. Ostali igrači u svojim aplikacijama unose ime i adresu servera, a zatim biraju opciju za priključivanje lobiju.
+6. Svaka aplikacija ostalih igrača uspostavlja vezu sa serverom i šalje zahtev za priključivanje sa imenom igrača.
+7. Server registruje igrače koji ispunjavaju uslove za priključivanje i šalje im potvrdu o priključivanju.
+8. Server obaveštava povezane aplikacije o promeni stanja lobija.
+   8.1. Aplikacije hosta i ostalih igrača ažuriraju prikaz liste igrača u lobiju.
+   8.2. Koraci 5–8 ponavljaju se za svakog igrača koji želi da se priključi.
+9. Kada je lobi spreman, host bira dugme „Start“ u svojoj aplikaciji.
+10. Aplikacija hosta šalje serveru zahtev za pokretanje partije.
+11. Server prima zahtev i proverava da li ga je poslao host.
+12. Server proverava da li se u lobiju nalaze najmanje četiri igrača.
+13. Ako su obe provere uspešne:
+    13.1. Server dodeljuje uloge igračima.
+    13.2. Server dodeljuje zadatke igračima.
+    13.3. Server inicijalizuje početne vrednosti potrebne za igru.
+    13.4. Server menja fazu igre iz Lobby u Playing.
+    13.5. Server šalje svim povezanim aplikacijama obaveštenje o početku partije i novo stanje igre.
+    13.6. Aplikacije prikazuju ekran same igre.
+
+Alternativni tokovi:
+
+A1: Zahtev za pokretanje nije poslao host. Ukoliko server utvrdi da zahtev iz koraka 10 nije poslao host, server odbacuje zahtev. Partija se ne pokreće i lobi ostaje u fazi Lobby.
+
+A2: Nema dovoljno igrača. Ukoliko server u koraku 12 utvrdi da u lobiju ima manje od četiri igrača, server odbacuje zahtev. Partija se ne pokreće i lobi ostaje u fazi Lobby. Ostali igrači mogu da se priključe, nakon čega host može ponovo da pokuša pokretanje partije.
+
+A3: Igrač ne može da se poveže sa serverom. Ukoliko aplikacija nekog igrača ne može da uspostavi vezu sa serverom u koracima 3 ili 6, taj igrač ne može da se priključi lobiju. Ostali igrači koji su uspešno povezani mogu da nastave da čekaju u lobiju.
+
+A4: Prekid veze tokom čekanja u lobiju. Ukoliko se veza nekog igrača prekine pre pokretanja partije, njegova aplikacija više ne može da prima ažuriranja stanja lobija. Pokretanje partije zavisi od broja igrača koje server u tom trenutku ima registrovane.
+
+Podtokovi:
+
+/
+
+Specijalni zahtevi:
+
+Aplikacije igrača komuniciraju sa serverom putem TCP veze. Samo server odlučuje da li će prihvatiti zahtev za pokretanje partije. Sakrivanje dugmeta „Start“ u aplikacijama igrača koji nisu host predstavlja ograničenje korisničkog interfejsa, ali server nezavisno proverava da li zahtev dolazi od hosta. Za pokretanje partije potrebno je najmanje četiri registrovana igrača.
+
+Dodatne informacije:
+
+Host je igrač koji kreira lobi i pokreće server. Njegova aplikacija se takođe povezuje na server kao klijent, pa se i host registruje kao igrač u lobiju.
+
+Ostali igrači se priključuju lobiju unošenjem adrese servera i svog imena.
+
+Server čuva zajedničko stanje igre i obaveštava povezane aplikacije o promenama stanja lobija.
+
+Kada se partija pokrene, server dodeljuje uloge i zadatke. Javno stanje koje se šalje svim igračima ne sadrži privatne podatke kao što su uloga igrača, njegovi zadaci i vreme hlađenja za ubistvo.
