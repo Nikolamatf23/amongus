@@ -10,9 +10,18 @@
 
 namespace{
 
+// Duhovi mogu da završe zadatke, pa u napredak ulaze i zadaci mrtvih članova posade.
 void countTasks(const QMap<int, Player>& players, int& done, int& total)
 {
-    //TODO
+    done = 0;
+    total = 0;
+    for (const Player& p : players) {
+        if (p.isImpostor()) {
+            continue;
+        }
+        total += p.tasks().size();
+        done  += p.completedTasks();
+    }
 }
 
 QJsonObject taskToJson(const Task* t){
@@ -140,41 +149,93 @@ QList<Player> GameState::alivePlayers() const
     return result;
 }
 
-GamePhase GameState::phase() const
+GameMap* GameState::getMap() const
 {
-    return m_phase;
+    return m_map;
 }
 
-void GameState::setPhase(GamePhase phase)
+void GameState::respawnPlayers()
 {
-    m_phase = phase;
+    if (m_map == nullptr) {
+        return;
+    }
+    const QVector<QPointF> spawns = m_map->spawnPoints();
+    if (spawns.isEmpty()) {
+        return;
+    }
+
+    const qsizetype playerCount = m_players.size();
+    qsizetype i = 0;
+    for (Player& p : m_players) {
+        // Deli krug na približno jednake razmake. Četiri igrača koriste tačke 1, 3, 6 i 8.
+        const qsizetype spawnIndex = i * spawns.size() / playerCount;
+        p.setPos(spawns[spawnIndex]);
+        p.setInputDir(QPointF());
+        ++i;
+    }
 }
 
-
-QJsonObject GameState::toJson() const
+void GameState::addBody(const DeadBody& b)
 {
+    for (const DeadBody& existing : m_bodies) {
+        if (existing.victimId() == b.victimId()) {
+            return; // ID žrtve jednoznačno određuje telo u ovoj partiji.
+        }
+    }
+    m_bodies.append(b);
+}
+
+QVector<DeadBody> GameState::bodies() const
+{
+    return m_bodies;
+}
+
+void GameState::clearBodies()
+{
+    m_bodies.clear();
+}
+
+double GameState::taskProgress() const
+{
+    // Udeo se računa iz zadataka dostupnih u ovoj instanci stanja igre.
     countTasks(m_players, m_tasksDone, m_tasksTotal);
-
-    QJsonObject obj;
-    obj["phase"]      = static_cast<int>(m_phase);
-    obj["tasksDone"]  = m_tasksDone;
-    obj["tasksTotal"] = m_tasksTotal;
-
-    QJsonArray players;
-    for (const Player& p : m_players) {
-        players.append(playerToJson(p));
+    if (m_tasksTotal == 0) {
+        return 0.0;
     }
-    obj["players"] = players;
-
-    QJsonArray bodies;
-    for (const DeadBody& b : m_bodies) {
-        QJsonObject bj;
-        bj["victimId"] = b.victimId();
-        bj["x"] = b.pos().x();
-        bj["y"] = b.pos().y();
-        bodies.append(bj);
-    }
-    obj["bodies"] = bodies;
-    return obj;
+    return static_cast<double>(m_tasksDone) / m_tasksTotal;
 }
 
+Winner GameState::checkWinCondition() const
+{
+    if (m_phase == GamePhase::Lobby) {
+        return Winner::None;
+    }
+
+    int impostors = 0;
+    int crew = 0;
+    for (const Player& p : m_players) {
+        if (!p.isAlive()) {
+            continue;
+        }
+        if (p.isImpostor()) {
+            ++impostors;
+        } else {
+            ++crew;
+        }
+    }
+
+    // 1) Nema zivih impostora -> posada pobedjuje.
+    if (impostors == 0) {
+        return Winner::Crewmates;
+    }
+    // Broj živih igrača ima prednost nad proverom završenih zadataka.
+    if (impostors >= crew) {
+        return Winner::Impostors;
+    }
+    // 3) Posada je zavrsila sve taskove.
+    countTasks(m_players, m_tasksDone, m_tasksTotal);
+    if (m_tasksTotal > 0 && m_tasksDone >= m_tasksTotal) {
+        return Winner::Crewmates;
+    }
+    return Winner::None;
+}

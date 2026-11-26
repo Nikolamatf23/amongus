@@ -29,15 +29,15 @@ public:
     QList<Player> players() const;
     QList<Player> alivePlayers() const;
 
-    GamePhase phase()const;
-    void setPhase(GamePhase phase);
+    GameMap* getMap() const;
+    void respawnPlayers();
 
-    QJsonObject toJson()const;
+    void addBody(const DeadBody& b);
+    QVector<DeadBody> bodies() const;
+    void clearBodies();
 
-
-
-
-
+    double taskProgress() const;
+    Winner checkWinCondition() const;
 
 private:
     QMap<int,Player> m_players;
