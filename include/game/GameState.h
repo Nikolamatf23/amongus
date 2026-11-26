@@ -39,6 +39,11 @@ public:
     double taskProgress() const;
     Winner checkWinCondition() const;
 
+    GamePhase phase()const;
+    void setPhase(GamePhase phase);
+
+    QJsonObject toJson()const;
+
 private:
     QMap<int,Player> m_players;
     QVector<DeadBody> m_bodies;

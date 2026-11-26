@@ -205,6 +205,44 @@ double GameState::taskProgress() const
     return static_cast<double>(m_tasksDone) / m_tasksTotal;
 }
 
+GamePhase GameState::phase() const
+{
+    return m_phase;
+}
+
+void GameState::setPhase(GamePhase phase)
+{
+    m_phase = phase;
+}
+
+
+QJsonObject GameState::toJson() const
+{
+    countTasks(m_players, m_tasksDone, m_tasksTotal);
+
+    QJsonObject obj;
+    obj["phase"]      = static_cast<int>(m_phase);
+    obj["tasksDone"]  = m_tasksDone;
+    obj["tasksTotal"] = m_tasksTotal;
+
+    QJsonArray players;
+    for (const Player& p : m_players) {
+        players.append(playerToJson(p));
+    }
+    obj["players"] = players;
+
+    QJsonArray bodies;
+    for (const DeadBody& b : m_bodies) {
+        QJsonObject bj;
+        bj["victimId"] = b.victimId();
+        bj["x"] = b.pos().x();
+        bj["y"] = b.pos().y();
+        bodies.append(bj);
+    }
+    obj["bodies"] = bodies;
+    return obj;
+}
+
 Winner GameState::checkWinCondition() const
 {
     if (m_phase == GamePhase::Lobby) {
