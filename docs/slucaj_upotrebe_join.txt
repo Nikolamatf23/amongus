@@ -1,0 +1,54 @@
+Slučaj upotrebe Join:
+
+Kratak opis:
+
+Igrač unosi ime i adresu servera i bira opciju „Join“. Aplikacija uspostavlja TCP vezu i šalje zahtev za priključivanje postojećem lobiju. Ako server prihvati zahtev, dodaje igrača u lobi i šalje ažurirano stanje lobija povezanim aplikacijama. Aplikacija novog igrača otvara lobi kada primi prvi LobbyUpdate.
+
+Akteri:
+
+Igrač - unosi ime i adresu servera i priključuje se lobiju.
+Host i ostali igrači u lobiju - vide ažuriranu listu igrača.
+Server - proverava zahtev, registruje igrača i šalje stanje lobija.
+
+Preduslovi:
+
+Aplikacija je pokrenuta i prikazuje početni ekran. Host je pokrenuo server, a igrač ima njegovu adresu. Za uspešno priključivanje server mora biti dostupan i partija mora biti u fazi Lobby.
+
+Postuslovi:
+
+Igrač je upisan u stanje lobija na serveru. Njegova aplikacija prikazuje lobi i listu igrača, a aplikacije igrača koji su već u lobiju prikazuju ažuriranu listu.
+
+Osnovni tok:
+
+1. Igrač na početnom ekranu unosi ime i adresu servera i klikne na dugme „Join“.
+2. Aplikacija priprema klijentsku sesiju, privremeno onemogućava dugmad za kreiranje lobija i priključivanje i pokušava da uspostavi TCP vezu sa serverom.
+3. Server prihvata TCP vezu, otvara mrežnu sesiju i dodeljuje joj identifikator igrača.
+4. Nakon uspostavljanja veze, aplikacija preko TCP-a šalje poruku Join sa imenom igrača.
+5. Server proverava da li je partija u fazi Lobby, da li je u lobiju manje od 16 igrača i da li dodeljeni identifikator već pripada igraču upisanom u lobi. Server uklanja razmake sa početka i kraja imena i proverava da li ime ima od 1 do 20 znakova i da li ga neko u lobiju već koristi.
+6. Ako su uslovi ispunjeni, server upisuje igrača u stanje lobija. Ako host još nije postavljen, server postavlja tog igrača za hosta.
+7. Server šalje novom igraču poruku JoinAccepted sa identifikatorom igrača, UDP tokenom i UDP portom servera. Aplikacija pamti podatke i započinje UDP registraciju.
+8. Server šalje poruku LobbyUpdate sa stanjem lobija preko TCP-a svim povezanim aplikacijama.
+   8.1. Aplikacija novog igrača ažurira listu igrača i na prvi LobbyUpdate prikazuje ekran lobija.
+   8.2. Aplikacije igrača koji su već u lobiju ažuriraju prikaz liste igrača.
+
+Alternativni tokovi:
+
+A1: TCP veza ne može da se uspostavi. Ako povezivanje u koraku 2 ne uspe, aplikacija prikazuje upozorenje, zatvara klijentsku sesiju i ponovo omogućava dugmad na početnom ekranu u skladu sa unetim podacima.
+
+A2: Zahtev za priključivanje je odbijen. Ako neki od uslova iz koraka 5 nije ispunjen, server odbacuje zahtev bez odgovora i ostavlja TCP vezu otvorenu. Aplikacija ostaje na početnom ekranu dok čeka ažuriranje. Ako kasnije dobije LobbyUpdate zbog promene stanja lobija, može da prikaže lobi iako server nije upisao igrača.
+
+A3: Veza sa serverom je prekinuta. Aplikacija prikazuje upozorenje o prekidu veze i vraća igrača na početni ekran.
+
+A4: UDP registracija nije uspela. Ako aplikacija ne može da otvori UDP port ili ne dobije potvrdu posle ponovljenih pokušaja, prikazuje upozorenje i vraća igrača na početni ekran.
+
+Podtokovi:
+
+P1: UDP registracija. Aplikacija šalje UdpRegister sa identifikatorom igrača i UDP tokenom. Server proverava da li token odgovara mrežnoj sesiji, pamti UDP adresu i port klijenta i odgovara porukom UdpRegistered. Dok ne stigne potvrda, aplikacija ponavlja registraciju na svakih 300 ms do ograničenja broja pokušaja.
+
+Specijalni zahtevi:
+
+Aplikacija i server moraju biti povezani na mrežu. Zahtev za priključivanje, potvrda i stanje lobija prenose se preko TCP-a. Prikaz lobija može da se otvori dok je UDP registracija još u toku.
+
+Dodatne informacije:
+
+Server dodeljuje identifikator pri uspostavljanju TCP veze, a igrača upisuje u stanje lobija tek kad zahtev Join prođe provere.
