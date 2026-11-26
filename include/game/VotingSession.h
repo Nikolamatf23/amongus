@@ -7,6 +7,8 @@
 #include <QSet>
 #include <QVector>
 
+#include "ChatWidget.h"
+
 // Cuva glasove i poruke jednog sastanka.
 // GameController pokrece sastanak, vodi tajmer i primenjuje rezultat.
 class VotingSession
