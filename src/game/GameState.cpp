@@ -37,6 +37,19 @@ QJsonObject taskToJson(const Task* t){
     return obj;
 }
 
+Task* taskFromJson(const QJsonObject& obj)
+{
+    TaskType type;
+    if (!Task::typeFromString(obj.value("type").toString(), type)) {
+        return nullptr;
+    }
+    return Task::create(type,
+                        obj.value("id").toInt(-1),
+                        obj.value("name").toString(),
+                        QPointF(obj.value("x").toDouble(),
+                                obj.value("y").toDouble()));
+}
+
 QJsonObject playerToJson(const Player& p)
 {
     QJsonObject obj;
@@ -221,9 +234,9 @@ QJsonObject GameState::toJson() const
     countTasks(m_players, m_tasksDone, m_tasksTotal);
 
     QJsonObject obj;
-    obj["phase"]      = static_cast<int>(m_phase);
-    obj["tasksDone"]  = m_tasksDone;
-    obj["tasksTotal"] = m_tasksTotal;
+    obj["phase"]= static_cast<int>(m_phase);
+    obj["tasksDone"]= m_tasksDone;
+    obj["tasksTotal"]= m_tasksTotal;
 
     QJsonArray players;
     for (const Player& p : m_players) {
@@ -241,6 +254,99 @@ QJsonObject GameState::toJson() const
     }
     obj["bodies"] = bodies;
     return obj;
+}
+
+void GameState::fromJson(const QJsonObject& obj, bool applyPositions)
+{
+    m_phase=static_cast<GamePhase>(obj.value("phase").toInt());
+    m_tasksDone=obj.value("tasksDone").toInt();
+    m_tasksTotal=obj.value("tasksTotal").toInt();
+
+    // Svi postojeci taskovi po ID-u. Postojeci se AZURIRAJU, a ne prave
+    // ponovo, da bi Task* u otvorenom TaskDialog-u ostao ispravan.
+    QMap<int, Task*> oldTasks;
+    for (const Player& p : m_players) {
+        for (Task* t : p.tasks()) {
+            if (t != nullptr) {
+                oldTasks.insert(t->id(), t);
+            }
+        }
+    }
+
+    QSet<int> seenPlayers;
+    QSet<int> seenTasks;
+
+    for (const QJsonValue& v : obj.value("players").toArray()) {
+        const QJsonObject pj = v.toObject();
+        const int id = pj.value("id").toInt(-1);
+        if (id < 0) {
+            continue;
+        }
+        seenPlayers.insert(id);
+
+        Player& p = m_players[id];
+        bool isNewPlayer = false;
+        if (p.id() != id) {
+            p = Player(id, QString());
+            isNewPlayer = true;
+        }
+        p.setName(pj.value("name").toString());
+        p.setSkinId(pj.value("skinId").toInt());
+
+        if (applyPositions || isNewPlayer) {
+            p.setPos(QPointF(pj.value("x").toDouble(),
+                             pj.value("y").toDouble()));
+        }
+
+        p.setRole(static_cast<Role>(pj.value("role").toInt()));
+        p.setAlive(pj.value("alive").toBool(true));
+        p.setKillCooldown(pj.value("killCooldown").toDouble());
+
+        QVector<Task*> tasks;
+        for (const QJsonValue& tv : pj.value("tasks").toArray()) {
+            const QJsonObject tj = tv.toObject();
+            const int taskId = tj.value("id").toInt(-1);
+
+            Task* t = oldTasks.value(taskId, nullptr);
+            if (t == nullptr) {
+                t = taskFromJson(tj);
+                if (t == nullptr) {
+                    continue;
+                }
+                oldTasks.insert(taskId, t);
+            }
+            if (tj.value("completed").toBool() && !t->isCompleted()) {
+                t->markCompleted();
+            }
+            tasks.append(t);
+            seenTasks.insert(taskId);
+        }
+        p.setTasks(tasks);
+    }
+
+
+    for (auto it = m_players.begin(); it != m_players.end();) {
+        if (seenPlayers.contains(it.key())) {
+            ++it;
+        } else {
+            it = m_players.erase(it);
+        }
+    }
+
+
+    for (auto it = oldTasks.cbegin(); it != oldTasks.cend(); ++it) {
+        if (!seenTasks.contains(it.key())) {
+            it.value()->deleteLater();
+        }
+    }
+
+    m_bodies.clear();
+    for (const QJsonValue& v : obj.value("bodies").toArray()) {
+        const QJsonObject bj = v.toObject();
+        m_bodies.append(DeadBody(bj.value("victimId").toInt(-1),
+                                 QPointF(bj.value("x").toDouble(),
+                                         bj.value("y").toDouble())));
+    }
 }
 
 Winner GameState::checkWinCondition() const

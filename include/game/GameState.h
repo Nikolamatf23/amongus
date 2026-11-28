@@ -43,6 +43,7 @@ public:
     void setPhase(GamePhase phase);
 
     QJsonObject toJson()const;
+    void fromJson(const QJsonObject& obj,bool applyPosition=true);
 
 private:
     QMap<int,Player> m_players;
