@@ -35,12 +35,12 @@ public:
     bool isConnected() const;
     int  phaseSeconds() const;
 
-    signals:
-        void lobbyChanged();
-        void stateChanged();
-        void phaseChanged(GamePhase ph);
-        void connectionLost();
-        void errorOccurred(const QString& text);   // za neuspelo povezivanje
+signals:
+    void lobbyChanged();
+    void stateChanged();
+    void phaseChanged(GamePhase ph);
+    void connectionLost();
+    void errorOccurred(const QString& text);
 
 private slots:
     void onConnected();
