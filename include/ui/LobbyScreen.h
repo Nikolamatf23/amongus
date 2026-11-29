@@ -15,6 +15,7 @@
 #include "game/Player.h"
 
 #include <QList>
+#include <QPixmap>
 #include <QWidget>
 
 class QLabel;
@@ -35,11 +36,19 @@ signals:
     void startClicked();
     void leaveClicked();
 
+protected:
+    // Crta pozadinsku sliku preko celog ekrana ("cover": bez razvlacenja, visak se odseca).
+    void paintEvent(QPaintEvent* event) override;
+
 private:
     QListWidget* m_playerList;
     QPushButton* m_startBtn;
     QPushButton* m_leaveBtn;
     QLabel*      m_infoLabel;
+
+    QPixmap      m_background;   // original iz :/ui/lobbyScreenBackground.jpg
+    QPixmap      m_scaled;       // kes skalirane slike...
+    QSize        m_scaledFor;    // ...i velicina ekrana za koju je skalirana
 };
 
 #endif // LOBBYSCREEN_H
