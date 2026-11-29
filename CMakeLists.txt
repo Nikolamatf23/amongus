@@ -26,6 +26,7 @@ set(PROJECT_SOURCES
     src/ui/VotingScreen.cpp
     src/ui/GameOverScreen.cpp
     src/ui/PlayerItem.cpp
+    src/ui/GameScreen.cpp
     include/ui/mainwindow.h
     include/ui/StartScreen.h
     include/ui/LobbyScreen.h
@@ -33,6 +34,9 @@ set(PROJECT_SOURCES
     include/ui/VotingScreen.h
     include/ui/GameOverScreen.h
     include/ui/PlayerItem.h
+    include/ui/GameScreen.h
+    include/ui/TaskDialog.h
+    include/ui/EmergencyDialog.h
 
     src/network/Client.cpp
     src/network/ClientConnection.cpp
