@@ -17,6 +17,7 @@ public:
 
     void send(const Message& msg);
     bool isConnected() const;
+    int myId() const;
 
 signals:
         void connected();
@@ -31,10 +32,13 @@ private slots:
         void onSocketError();
 private:
     void sendTcp(const Message& msg);
+    void handleIncoming(const Message& msg);
     void resetSession();
 
     QTcpSocket m_socket;
     QByteArray m_buffer;
+
+    int m_myId = -1;
 };
 
 #endif

@@ -101,7 +101,27 @@ void Client::onReadyRead()
         m_buffer.remove(0, 4 + messageSize); // skidamo sa bafera procitanu poruku
 
         Message message = Message::fromBytes(messageBytes);
+        if (message.type() == MessageType::Invalid) {
+            continue;
+        }
 
-        emit messageReceived(message);
+        handleIncoming(message);
     }
+}
+
+void Client::handleIncoming(const Message& msg)
+{
+    Message incoming = msg;
+    const QJsonObject content = incoming.get_messageContent();
+
+    switch (msg.type()) {
+        case MessageType::JoinAccepted:
+            m_myId = content.value("playerId").toInt(-1);
+            break;
+
+        default:
+            break;
+    }
+
+    emit messageReceived(msg);
 }
