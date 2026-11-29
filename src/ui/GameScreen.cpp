@@ -329,17 +329,22 @@ void GameScreen::updateCamera()
 
 void GameScreen::updateButtons()
 {
+    //Privremeno iskljuceno dok ClientController ne dobije potrebne metode za akcije igraca
     const bool connected =
         m_controller != nullptr && m_controller->isConnected();
 
-    m_useButton->setEnabled(
-        connected && m_controller->nearTaskId() >= 0);
-    m_killButton->setEnabled(
-        connected && m_controller->canKill());
-    m_reportButton->setEnabled(
-        connected && m_controller->canReport());
-    m_emergencyButton->setEnabled(
-        connected && m_controller->canCallEmergency());
+    m_useButton->setEnabled(false
+        //connected && m_controller->nearTaskId() >= 0
+        );
+    m_killButton->setEnabled(false
+        //connected && m_controller->canKill()
+        );
+    m_reportButton->setEnabled(false
+        //connected && m_controller->canReport()
+        );
+    m_emergencyButton->setEnabled(false
+        //connected && m_controller->canCallEmergency()
+        );
 }
 
 void GameScreen::keyPressEvent(QKeyEvent* event)
@@ -460,6 +465,8 @@ void GameScreen::stopMovement()
 
 void GameScreen::onUseClicked()
 {
+    /*
+    Privremeno iskljuceno dok ClientController ne dobije potrebne metode
     if (m_controller == nullptr ||
         m_controller->nearTaskId() < 0 ||
         m_controller->state() == nullptr) {
@@ -480,25 +487,29 @@ void GameScreen::onUseClicked()
     }
 
     TaskDialog dialog(task, m_controller, this);
-    dialog.exec();
+    dialog.exec();*/
 }
 
 void GameScreen::onKillClicked()
 {
+    /*
+    Privremeno iskljuceno dok ClientController ne dobije potrebne metode
     if (m_controller != nullptr && m_controller->canKill()) {
         m_controller->requestKill();
-    }
+    }*/
 }
 
 void GameScreen::onReportClicked()
 {
+    /*Privremeno iskljuceno dok ClientController ne dobije potrebne metode
     if (m_controller != nullptr && m_controller->canReport()) {
         m_controller->reportBody();
-    }
+    }*/
 }
 
 void GameScreen::onEmergencyClicked()
 {
+    /*privremeno iskljuceno dok ClientController ne dobije potrebne metode
     if (m_controller == nullptr ||
         !m_controller->canCallEmergency()) {
         return;
@@ -520,5 +531,5 @@ void GameScreen::onEmergencyClicked()
             }
         });
 
-    dialog.exec();
+    dialog.exec();*/
 }
