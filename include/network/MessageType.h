@@ -17,6 +17,10 @@ enum class MessageType
     Vote,
     VoteResult,
     GameOver,
+    UdpRegister,
+    UdpRegistered,
+    PositionSnapshot,
+    EmergencyMeeting,
     Invalid
 };
 
