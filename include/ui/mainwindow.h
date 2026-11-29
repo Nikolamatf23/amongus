@@ -46,6 +46,7 @@ private slots:
     void onHost(const QString& name);
     void onJoin(const QString& name, const QString& ip);
     void showScreen(QWidget* w);
+    void backToMenu();
 
 private:
     // Postaje slot kad GamePhase bude definisan (game/GameTypes.h).

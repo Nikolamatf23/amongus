@@ -8,13 +8,16 @@
 //  Dijagram:
 //    - m_playerList: QListWidget*
 //    - m_startBtn: QPushButton*
-//    + setHostMode(bool)
+//    + setHost(bool)
 //    + updatePlayers(names)
 // ============================================================================
 
-#include <QStringList>
+#include "game/Player.h"
+
+#include <QList>
 #include <QWidget>
 
+class QLabel;
 class QListWidget;
 class QPushButton;
 
@@ -25,12 +28,18 @@ class LobbyScreen : public QWidget
 public:
     explicit LobbyScreen(QWidget* parent = nullptr);
 
-    void setHostMode(bool isHost);
-    void updatePlayers(const QStringList& names);
+    void setHost(bool isHost);
+    void updatePlayers(const QList<Player>& players);
+
+signals:
+    void startClicked();
+    void leaveClicked();
 
 private:
-    QListWidget* m_playerList = nullptr;
-    QPushButton* m_startBtn   = nullptr;
+    QListWidget* m_playerList;
+    QPushButton* m_startBtn;
+    QPushButton* m_leaveBtn;
+    QLabel*      m_infoLabel;
 };
 
 #endif // LOBBYSCREEN_H
