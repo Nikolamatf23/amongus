@@ -35,8 +35,6 @@ set(PROJECT_SOURCES
     include/ui/GameOverScreen.h
     include/ui/PlayerItem.h
     include/ui/GameScreen.h
-    include/ui/TaskDialog.h
-    include/ui/EmergencyDialog.h
 
     src/network/Client.cpp
     src/network/ClientConnection.cpp
