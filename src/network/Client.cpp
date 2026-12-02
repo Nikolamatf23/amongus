@@ -14,6 +14,10 @@ Client::Client(QObject* parent)
     connect(&m_socket, &QAbstractSocket::errorOccurred,this, &Client::onSocketError);
 }
 
+int Client::myId() const {   // tip mora tačno da odgovara deklaraciji u Client.h
+    return m_myId;
+}
+
 void Client::connectToHost(const QString& host, quint16 tcpPort)
 {
     resetSession();
