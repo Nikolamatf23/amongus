@@ -77,6 +77,8 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     qt_add_executable(AmongUs
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+        src/ui/TaskWidget.cpp
+        include/ui/TaskWidget.h
     )
 else()
     if(ANDROID)
