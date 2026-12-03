@@ -203,3 +203,51 @@ void GameController::onMessage(int playerId, const Message& msg)
 
     }
 }
+void GameController::handleJoin(int playerId, const Message& msg)
+{
+    bool conditions = m_state->phase() == GamePhase::Lobby &&
+        m_state->players().size() <= 16 &&
+        m_state->player(playerId) == nullptr;
+
+    Message incoming = msg;
+    QJsonObject playerJson = incoming.get_messageContent();
+    QString name = playerJson.value("name").toString().trimmed();
+
+    for (const auto& copy : m_state->players())
+    {
+        if (copy.name() == name)
+            conditions = false;
+    }
+    //proverimo jos da li je ime prazno i da li je dozvoljene duzine
+    conditions = conditions && !name.isEmpty() && name.size() <= 20;
+
+    if (!conditions)
+    {
+        return;
+    }
+
+    Player player(playerId, name);
+
+    m_state->addPlayer(player);
+
+    if (m_server->hostId() == -1) {
+        m_server->setHostId(playerId);
+    }
+
+    m_server->sendTo(playerId, Message(MessageType::JoinAccepted, QJsonObject{}));
+
+    sendLobbyUpdate();
+}
+
+void GameController::sendLobbyUpdate()
+{
+    if (m_state->phase() != GamePhase::Lobby) {
+        return;
+    }
+
+    const QJsonObject content = m_state->toJson();
+
+    m_server->broadcast(
+        Message(MessageType::LobbyUpdate, content)
+    );
+}
