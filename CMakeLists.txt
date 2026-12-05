@@ -27,6 +27,7 @@ set(PROJECT_SOURCES
     src/ui/GameOverScreen.cpp
     src/ui/PlayerItem.cpp
     src/ui/GameScreen.cpp
+    src/ui/TaskDialog.cpp
     include/ui/mainwindow.h
     include/ui/StartScreen.h
     include/ui/LobbyScreen.h
@@ -35,6 +36,7 @@ set(PROJECT_SOURCES
     include/ui/GameOverScreen.h
     include/ui/PlayerItem.h
     include/ui/GameScreen.h
+    include/ui/TaskDialog.h
 
     src/network/Client.cpp
     src/network/ClientConnection.cpp
