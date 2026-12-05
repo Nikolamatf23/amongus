@@ -18,6 +18,7 @@
 #include "game/Player.h"
 
 #include <QList>
+#include <QPixmap>
 #include <QTimer>
 #include <QWidget>
 
@@ -49,6 +50,10 @@ public:
 signals:
     void voteCast(int targetId);   // -1 = Skip
 
+protected:
+    // Crta pozadinsku sliku preko celog ekrana ("cover": bez razvlacenja, visak se odseca).
+    void paintEvent(QPaintEvent* event) override;
+
 private slots:
     void onTick();
 
@@ -69,6 +74,10 @@ private:
     int  m_secondsLeft = 0;
     bool m_iAmAlive = true;
     bool m_hasVoted = false;
+
+    QPixmap m_background;   // original iz :/ui/votingScreenBackground.png
+    QPixmap m_scaled;       // kes skalirane slike...
+    QSize   m_scaledFor;    // ...i velicina ekrana za koju je skalirana
 };
 
 #endif // VOTINGSCREEN_H

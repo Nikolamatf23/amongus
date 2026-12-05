@@ -4,5 +4,6 @@
     <qresource prefix="/ui">
         <file alias="startScreenBackground.png">resources/ui/startScreenBackground.png</file>
         <file alias="lobbyScreenBackground.jpg">resources/ui/lobbyScreenBackground.jpg</file>
+        <file alias="votingScreenBackground.png">resources/ui/votingScreenBackground.png</file>
     </qresource>
 </RCC>

@@ -1,9 +1,11 @@
 #include "ui/VotingScreen.h"
 #include "ui/ChatWidget.h"
 
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -17,6 +19,7 @@ VotingScreen::VotingScreen(QWidget* parent)
     , m_resultLabel(new QLabel(this))
     , m_reasonLabel(new QLabel(this))
     , m_chat(new ChatWidget(this))
+    , m_background(QStringLiteral(":/ui/votingScreenBackground.png"))
 {
     auto* title = new QLabel(tr("Sastanak"), this);
     QFont f = title->font();
@@ -45,11 +48,27 @@ VotingScreen::VotingScreen(QWidget* parent)
     body->addLayout(left, 1);
     body->addWidget(m_chat, 1);
 
-    auto* layout = new QVBoxLayout(this);
+    // Sadrzaj je u poluprovidnom tamnom panelu da bi se citao preko slike.
+    // Lista je providna, pa se kroz nju vidi panel (i slika ispod njega).
+    auto* panel = new QFrame(this);
+    panel->setObjectName(QStringLiteral("votingPanel"));
+    panel->setStyleSheet(QStringLiteral(
+        "#votingPanel { background-color: rgba(0, 0, 0, 170); border-radius: 12px; }"
+        "#votingPanel QLabel { color: white; }"
+        "#votingPanel QListWidget { background: transparent; color: white;"
+        "                           border: 1px solid rgba(255, 255, 255, 80); border-radius: 6px; }"));
+
+    auto* layout = new QVBoxLayout(panel);
+    layout->setContentsMargins(30, 24, 30, 24);
     layout->addLayout(header);
     layout->addWidget(m_reasonLabel);
     layout->addLayout(body);
     layout->addWidget(m_resultLabel);
+
+    // Oko panela ostaje rub kroz koji se vidi slika.
+    auto* outer = new QVBoxLayout(this);
+    outer->setContentsMargins(40, 30, 40, 30);
+    outer->addWidget(panel);
 
     m_countdown.setInterval(1000);
     connect(&m_countdown, &QTimer::timeout, this, &VotingScreen::onTick);
@@ -162,6 +181,29 @@ void VotingScreen::setReason(int bodyId)
 ChatWidget* VotingScreen::chat() const
 {
     return m_chat;
+}
+
+void VotingScreen::paintEvent(QPaintEvent* event)
+{
+    QPainter p(this);
+
+    if (m_background.isNull()) {
+        // Slika nije ugradjena (nema je u ui.qrc) - samo crna pozadina.
+        p.fillRect(rect(), Qt::black);
+    } else {
+        // Skaliranje se radi samo kad se promeni velicina ekrana.
+        if (m_scaledFor != size()) {
+            m_scaled = m_background.scaled(size(), Qt::KeepAspectRatioByExpanding,
+                                           Qt::SmoothTransformation);
+            m_scaledFor = size();
+        }
+        // Centriranje: visak slike se ravnomerno odseca sa obe strane.
+        const int x = (width()  - m_scaled.width())  / 2;
+        const int y = (height() - m_scaled.height()) / 2;
+        p.drawPixmap(x, y, m_scaled);
+    }
+
+    QWidget::paintEvent(event);
 }
 
 void VotingScreen::onTick()
