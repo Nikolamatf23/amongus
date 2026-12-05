@@ -1,9 +1,13 @@
 #include "ui/mainwindow.h"
 
+#include "ui/ChatWidget.h"
 #include "ui/GameOverScreen.h"
 #include "ui/LobbyScreen.h"
 #include "ui/StartScreen.h"
 #include "ui/VotingScreen.h"
+
+#include "game/GameState.h"
+#include "network/ClientController.h"
 
 #include <QLabel>
 #include <QStackedWidget>
@@ -45,6 +49,16 @@ MainWindow::MainWindow(QWidget* parent)
     //   connect(m_lobby, &LobbyScreen::startClicked, this, [this] {
     //       if (m_ctrl) m_ctrl->requestStart();
     //   });
+    // TODO: kad ClientController dobije castVote(int) i sendChat(QString):
+    //   connect(m_voting, &VotingScreen::voteCast, this, [this](int targetId) {
+    //       if (m_ctrl) m_ctrl->castVote(targetId);
+    //   });
+    //   connect(m_voting->chat(), &ChatWidget::messageSubmitted, this, [this](const QString& text) {
+    //       if (m_ctrl) m_ctrl->sendChat(text);
+    //   });
+    // TODO: u createClientSession, kad ClientController dobije signale chatReceived i voteResult:
+    //   connect(m_ctrl, &ClientController::chatReceived, m_voting->chat(), &ChatWidget::appendMessage);
+    //   connect(m_ctrl, &ClientController::voteResult,   m_voting, &VotingScreen::showResult);
 
     showScreen(m_start);
 }
@@ -84,14 +98,45 @@ void MainWindow::onJoin(const QString& name, const QString& ip)
 
 void MainWindow::onPhaseChanged(GamePhase ph)
 {
-    Q_UNUSED(ph);
+    // m_ctrl se jos ne pravi (vidi TODO u onHost/onJoin), pa ni phaseChanged nije povezan.
+    if (!m_ctrl) {
+        return;
+    }
 
-    // TODO: kad GamePhase bude definisan (game/GameTypes.h):
-    //   Lobby      -> showScreen(m_lobby)
-    //   Playing    -> showScreen(m_game)
-    //   Discussion -> m_voting->setup(...), setVotingEnabled(false), showScreen(m_voting)
-    //   Voting     -> m_voting->setup(...), setVotingEnabled(true),  showScreen(m_voting)
-    //   GameOver   -> ceka se poseban signal sa pobednikom, pa showScreen(m_over)
+    switch (ph) {
+    case GamePhase::Lobby:
+        showScreen(m_lobby);
+        break;
+
+    case GamePhase::Playing:
+        showScreen(m_game);
+        break;
+
+    case GamePhase::Discussion:
+        // Novi sastanak: cist chat, glasanje jos zakljucano.
+        m_voting->chat()->clear();
+        m_voting->setup(m_ctrl->state()->players(), m_ctrl->myId(), m_ctrl->phaseSeconds());
+        // TODO: kad ClientController bude znao ko je prijavljen (bodyId, -1 = hitni sastanak):
+        //   m_voting->setReason(m_ctrl->meetingBodyId());
+        m_voting->setVotingEnabled(false);
+        showScreen(m_voting);
+        break;
+
+    case GamePhase::Voting:
+        // Ako je server preskocio diskusiju, ekran jos nije pripremljen.
+        if (m_stack->currentWidget() != m_voting) {
+            m_voting->chat()->clear();
+        }
+        m_voting->setup(m_ctrl->state()->players(), m_ctrl->myId(), m_ctrl->phaseSeconds());
+        // TODO: isto kao gore, m_voting->setReason(...) posle setup-a.
+        m_voting->setVotingEnabled(true);
+        showScreen(m_voting);
+        break;
+
+    case GamePhase::GameOver:
+        // Rezultat stize posebnom porukom (gameOver signal), pa se tada prelazi na m_over.
+        break;
+    }
 }
 
 // ------------------------------------------------------------ povratak u meni

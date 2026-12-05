@@ -15,6 +15,8 @@
 //    + setReason(bodyId)   // -1: hitni sastanak
 // ============================================================================
 
+#include "game/Player.h"
+
 #include <QList>
 #include <QTimer>
 #include <QWidget>
@@ -24,9 +26,6 @@ class QLabel;
 class QListWidget;
 class QPushButton;
 
-// TODO: zameniti sa #include "game/Player.h" kad model bude popunjen.
-class Player;
-
 class VotingScreen : public QWidget
 {
     Q_OBJECT
@@ -34,17 +33,42 @@ class VotingScreen : public QWidget
 public:
     explicit VotingScreen(QWidget* parent = nullptr);
 
-    void setup(const QList<Player>& players);
+    // Puni listu igraca i pokrece odbrojavanje od 'seconds' sekundi.
+    // Mrtvi igraci su sivi i ne mogu se izabrati; mrtav igrac ne glasa.
+    void setup(const QList<Player>& players, int myId, int seconds);
+
     void setVotingEnabled(bool enabled);
     void showResult(int ejectedId, bool wasImpostor);
-    void setReason(int bodyId);   // -1 = hitni sastanak (Emergency dugme)
+    // Ispisuje zasto je sastanak sazvan. bodyId je id ubijenog igraca
+    // (DeadBody::victimId), -1 = hitni sastanak (Emergency dugme).
+    // Zvati posle setup(), jer se ime trazi u listi igraca.
+    void setReason(int bodyId);
+
+    ChatWidget* chat() const;
+
+signals:
+    void voteCast(int targetId);   // -1 = Skip
+
+private slots:
+    void onTick();
 
 private:
-    QListWidget* m_playerList = nullptr;
-    QPushButton* m_skipBtn    = nullptr;
-    QLabel*      m_timerLabel = nullptr;
-    ChatWidget*  m_chat       = nullptr;
+    void castVote(int targetId);
+    void updateTimerLabel();
+
+    QListWidget* m_playerList;
+    QPushButton* m_voteBtn;
+    QPushButton* m_skipBtn;
+    QLabel*      m_timerLabel;
+    QLabel*      m_resultLabel;
+    QLabel*      m_reasonLabel;
+    ChatWidget*  m_chat;
     QTimer       m_countdown;
+
+    QList<Player> m_players;
+    int  m_secondsLeft = 0;
+    bool m_iAmAlive = true;
+    bool m_hasVoted = false;
 };
 
 #endif // VOTINGSCREEN_H
