@@ -28,6 +28,7 @@ set(PROJECT_SOURCES
     src/ui/PlayerItem.cpp
     src/ui/GameScreen.cpp
     src/ui/TaskDialog.cpp
+    src/ui/EMergencyDialog.cpp
     include/ui/mainwindow.h
     include/ui/StartScreen.h
     include/ui/LobbyScreen.h
@@ -37,6 +38,7 @@ set(PROJECT_SOURCES
     include/ui/PlayerItem.h
     include/ui/GameScreen.h
     include/ui/TaskDialog.h
+    include/ui/EmergencyDialog.h
 
     src/network/Client.cpp
     src/network/ClientConnection.cpp
