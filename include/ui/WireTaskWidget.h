@@ -48,7 +48,7 @@ private:
     int m_wireCount;
     QVector<int> m_order;
     QVector<bool> m_connected;
-    int m_draging =-1;
+    int m_dragging =-1;
     QPointF m_mouse;
     bool m_solved;
 };
