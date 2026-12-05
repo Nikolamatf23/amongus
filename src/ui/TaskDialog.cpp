@@ -1,0 +1,38 @@
+#include "ui/TaskDialog.h"
+#include "ui/TaskWidget.h"
+
+#include "game/Task.h"
+#include "network/ClientController.h"
+
+#include <QLabel>
+#include <QTimer>
+#include <QVBoxLayout>
+
+TaskDialog::TaskDialog(Task* task,
+                       ClientController* controller,
+                       QWidget* parent)
+    : QDialog(parent)
+    , m_controller(controller)
+{
+    setModal(true);
+    auto* layout = new QVBoxLayout(this);
+    
+
+    m_taskId = task->id();
+    setWindowTitle(task->name());
+
+    TaskWidget* content = TaskWidget::create(*task, this);
+    if (content == nullptr) {
+        layout->addWidget(new QLabel(tr("Ovaj task jos nema minigru."), this));
+        return;
+    }
+    layout->addWidget(content);
+
+    connect(content, &TaskWidget::solved, this, [this]() {
+        if (m_controller != nullptr) {
+            m_controller->completeTask(m_taskId);
+        }
+        // Kratka pauza da igrac vidi "Gotovo!", pa zatvaranje.
+        QTimer::singleShot(400, this, &QDialog::accept);
+    });
+}
