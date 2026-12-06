@@ -3,6 +3,9 @@
 
 namespace {
     constexpr qint64 MAX_MESSAGE_SIZE = 4 * 1024 * 1024;
+    constexpr int MAX_DATAGRAM_SIZE = 1200;
+    constexpr int UDP_REGISTER_INTERVALS = 300;
+    constexpr int MAX_REGISTER_ATTEMPTS = 20;
 }
 
 Client::Client(QObject* parent)
@@ -12,10 +15,9 @@ Client::Client(QObject* parent)
     connect(&m_socket, &QTcpSocket::disconnected,this, &Client::onTcpDisconnected);
     connect(&m_socket, &QTcpSocket::readyRead,this, &Client::onReadyRead);
     connect(&m_socket, &QAbstractSocket::errorOccurred,this, &Client::onSocketError);
-}
-
-int Client::myId() const {   // tip mora tačno da odgovara deklaraciji u Client.h
-    return m_myId;
+    connect(&m_udp, &QUdpSocket::readyRead,this, &Client::onUdpReadyRead);
+    m_udpRegisterTimer.setInterval(UDP_REGISTER_INTERVALS);
+    connect(&m_udpRegisterTimer, &QTimer::timeout,this, &Client::registerUdp);
 }
 
 void Client::connectToHost(const QString& host, quint16 tcpPort)
@@ -29,6 +31,10 @@ void Client::disconnectFromHost()
     m_socket.disconnectFromHost();
 }
 
+int Client::myId() const {
+    return m_myId;
+}
+
 bool Client::isConnected() const
 {
     if (m_socket.state() == QAbstractSocket::ConnectedState)
@@ -38,14 +44,41 @@ bool Client::isConnected() const
 
 void Client::resetSession()
 {
+    m_udpRegisterTimer.stop();
+    m_udp.close();
     m_buffer.clear();
+    m_udpToken.clear();
+    m_udpReady = false;
+    m_serverUdpPort = 0;
+    m_moveTick = 0;
+    m_lastPositionTick = 0;
+    m_phaseId = 0;
+    m_registerAttempts = 0;
+}
+
+bool Client::isUdpReady() const
+{
+    return m_udpReady;
 }
 
 //slanje
 
 void Client::send(const Message& msg)
 {
-    sendTcp(msg);
+    switch (msg.type()) {
+        case MessageType::MoveInput:
+            sendUdp(msg);
+            break;
+
+        case MessageType::UdpRegister:
+        case MessageType::UdpRegistered:
+        case MessageType::PositionSnapshot:
+            break;
+
+        default:
+            sendTcp(msg);
+            break;
+    }
 }
 
 void Client::sendTcp(const Message& msg)
@@ -62,15 +95,42 @@ void Client::sendTcp(const Message& msg)
     m_socket.write(header + body);
 }
 
+void Client::sendUdp(const Message& msg)
+{
+    if (!m_udpReady) {
+        return;
+    }
+
+    Message outgoing = msg;
+    QJsonObject& content = outgoing.get_messageContent();
+
+    content["playerId"] = m_myId;
+    content["udpToken"] = m_udpToken;
+    content["phaseId"] = static_cast<int>(m_phaseId);
+    content["tick"] = static_cast<double>(++m_moveTick);
+
+    const QByteArray datagram = outgoing.toBytes();
+
+    if (datagram.size() > MAX_DATAGRAM_SIZE) {
+        return;
+    }
+
+    m_udp.writeDatagram(datagram, m_serverAddress, m_serverUdpPort);
+}
+
 //TCP
 
 void Client::onTcpConnected()
 {
+    m_serverAddress = m_socket.peerAddress();
     emit connected();
 }
 
 void Client::onTcpDisconnected()
 {
+    m_udpRegisterTimer.stop();
+    m_udp.close();
+    m_udpReady = false;
     emit disconnected();
 }
 
@@ -113,6 +173,92 @@ void Client::onReadyRead()
     }
 }
 
+// ---------------------------------------------------------------- UDP
+
+void Client::registerUdp()
+{
+    if (m_udpReady) {
+        m_udpRegisterTimer.stop();
+        return;
+    }
+
+    if (++m_registerAttempts > MAX_REGISTER_ATTEMPTS) {
+        m_udpRegisterTimer.stop();
+        emit errorOccurred("UDP registracija nije uspela.");
+        return;
+    }
+
+    Message reg(MessageType::UdpRegister,{{"playerId", m_myId},{"udpToken", m_udpToken}});
+
+    m_udp.writeDatagram(reg.toBytes(), m_serverAddress, m_serverUdpPort);
+}
+
+void Client::onUdpReadyRead()
+{
+    while (m_udp.hasPendingDatagrams()) {
+        const qint64 size = m_udp.pendingDatagramSize();
+
+        if (size <= 0 || size > MAX_DATAGRAM_SIZE) {
+            m_udp.readDatagram(nullptr, 0);
+            continue;
+        }
+
+        QByteArray datagram;
+        datagram.resize(static_cast<int>(size));
+
+        QHostAddress senderAddress;
+        quint16 senderPort = 0;
+
+        if (m_udp.readDatagram(datagram.data(), datagram.size(), &senderAddress, &senderPort) != size) {
+            continue;
+        }
+
+        if (senderPort != m_serverUdpPort || !senderAddress.isEqual(m_serverAddress,QHostAddress::TolerantConversion)) {
+            continue;
+        }
+
+        QJsonParseError error;
+        const QJsonDocument doc = QJsonDocument::fromJson(datagram, &error);
+        if (error.error != QJsonParseError::NoError || !doc.isObject()) {
+            continue;
+        }
+
+        Message message = Message::fromBytes(datagram);
+
+        if (message.type() == MessageType::UdpRegistered) {
+            m_udpReady = true;
+            m_udpRegisterTimer.stop();
+            continue;
+        }
+
+        if (message.type() != MessageType::PositionSnapshot) {
+            continue;
+        }
+
+        // Zastita od starih podataka: iz stare faze ili stariji tick.
+        const QJsonObject& content = message.get_messageContent();
+
+        const int phaseId = content.value("phaseId").toInt(-1);
+        if (phaseId < 0 || static_cast<quint32>(phaseId) != m_phaseId) {
+            continue;
+        }
+
+        const double tickValue = content.value("tick").toDouble(-1);
+        if (tickValue < 1) {
+            continue;
+        }
+
+        const quint32 tick = static_cast<quint32>(tickValue);
+        if (tick <= m_lastPositionTick) {
+            continue;
+        }
+        m_lastPositionTick = tick;
+
+        handleIncoming(message);
+    }
+}
+
+
 void Client::handleIncoming(const Message& msg)
 {
     Message incoming = msg;
@@ -121,6 +267,31 @@ void Client::handleIncoming(const Message& msg)
     switch (msg.type()) {
         case MessageType::JoinAccepted:
             m_myId = content.value("playerId").toInt(-1);
+            m_udpToken = content.value("udpToken").toString();
+            m_serverUdpPort =
+                static_cast<quint16>(content.value("serverUdpPort").toInt(0));
+
+            if (m_myId >= 0 && !m_udpToken.isEmpty() && m_serverUdpPort != 0) {
+                if (m_udp.state() != QAbstractSocket::BoundState && !m_udp.bind(QHostAddress::Any, 0)) {
+                    emit errorOccurred("Ne mogu da otvorim UDP port.");
+                    } else {
+                        m_registerAttempts = 0;
+                        m_udpReady = false;
+                        registerUdp();
+                        m_udpRegisterTimer.start();
+                    }
+            }
+            break;
+
+        case MessageType::StartGame:
+            // Server tada vraca phaseId na 0 i brise poslednje tikove.
+            m_phaseId = 0;
+            m_lastPositionTick = 0;
+            break;
+
+        case MessageType::PhaseChanged:
+            m_phaseId = static_cast<quint32>(content.value("phaseId").toInt(0));
+            m_lastPositionTick = 0;
             break;
 
         default:
