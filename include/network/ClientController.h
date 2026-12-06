@@ -20,8 +20,7 @@ class ClientController : public QObject
 
 public:
     ClientController(Client* client, GameState* state, QObject* parent = nullptr);
-
-
+    
     void connectToServer(const QString& host, quint16 tcpPort, const QString& name);
     void disconnectFromServer();
 

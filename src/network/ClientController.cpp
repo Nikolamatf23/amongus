@@ -48,6 +48,11 @@ void ClientController::requestStart()
     sendMessage(MessageType::StartGame);
 }
 
+void ClientController::sendMoveInput(const QPointF& dir)
+{
+    sendMessage(MessageType::MoveInput, {{"dx", dir.x()}, {"dy", dir.y()}});
+}
+
 void ClientController::sendMessage(MessageType type, const QJsonObject& content)
 {
     m_client->send(Message(type, content));
@@ -91,6 +96,17 @@ void ClientController::onMessage(const Message& msg)
         emit phaseChanged(ph);
         break;
     }
+
+        case MessageType::PositionSnapshot:
+            // UDP: menja samo pozicije
+            for (const QJsonValue& v : content.value("players").toArray()) {
+                const QJsonObject pj = v.toObject();
+                if (Player* p = m_state->player(pj.value("id").toInt(-1))) {
+                    p->setPos(QPointF(pj.value("x").toDouble(),pj.value("y").toDouble()));
+                }
+            }
+            emit stateChanged();
+            break;
 
     default:
         break;
