@@ -4,6 +4,8 @@
 // ============================================================================
 //  MainWindow
 //  Drzi sve ekrane u QStackedWidget-u i prebacuje ih na promenu faze.
+//  Vlasnik je klijentske sesije (Client, GameState, ClientController),
+//  a kod hosta i serverske strane (GameMap, GameState, Server, GameController).
 //
 //  Dijagram:
 //    - m_stack: QStackedWidget*
@@ -18,21 +20,25 @@
 //    - showScreen(w: QWidget*)
 // ============================================================================
 
+#include "game/GameTypes.h"
+
 #include <QMainWindow>
+#include <memory>
 
 class QStackedWidget;
 
 class StartScreen;
 class LobbyScreen;
+class GameScreen;
 class VotingScreen;
 class GameOverScreen;
 
+class Client;
 class ClientController;
 class GameController;
+class GameMap;
+class GameState;
 class Server;
-
-// TODO: zameniti sa #include "game/GameTypes.h" kad model bude popunjen.
-enum class GamePhase;
 
 class MainWindow : public QMainWindow
 {
@@ -42,30 +48,51 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
+    static constexpr quint16 TCP_PORT = 45454;
+    static constexpr quint16 UDP_PORT = 45455;
+
 private slots:
     void onHost(const QString& name);
     void onJoin(const QString& name, const QString& ip);
+    void onPhaseChanged(GamePhase ph);
     void showScreen(QWidget* w);
+
+    void onLobbyChanged();
+    void onGameOver(Winner w);
+    void onConnectionLost();
+    void onError(const QString& text);
     void backToMenu();
 
 private:
-    // Postaje slot kad GamePhase bude definisan (game/GameTypes.h).
-    // connect() preko pokazivaca na funkciju radi i ovako.
-    void onPhaseChanged(GamePhase ph);
+    // Pravi novu klijentsku sesiju i povezuje signale kontrolera sa ekranima.
+    void createClientSession();
+    void destroyClientSession();
+    void stopHosting();
 
     // ---- ekrani ----
-    QStackedWidget* m_stack  = nullptr;
-    StartScreen*    m_start  = nullptr;
-    LobbyScreen*    m_lobby  = nullptr;
-    QWidget*        m_game   = nullptr;   // GameScreen (radi drugi clan tima)
-    VotingScreen*   m_voting = nullptr;
-    GameOverScreen* m_over   = nullptr;
+    QStackedWidget* m_stack;
+    StartScreen*    m_start;
+    LobbyScreen*    m_lobby;
+    VotingScreen*   m_voting;
+    GameOverScreen* m_over;
 
-    // ---- klijent ----
-    ClientController* m_ctrl = nullptr;
+    // GameScreen drzi pokazivac na ClientController, pa se pravi i brise
+    // zajedno sa klijentskom sesijom (createClientSession / destroyClientSession).
+    GameScreen*     m_game = nullptr;
+
+    // ---- klijent (svaki igrac) ----
+    std::unique_ptr<Client>           m_client;
+    std::unique_ptr<GameState>        m_state;
+    std::unique_ptr<ClientController> m_ctrl;
 
     // ---- server (samo host) ----
-    Server*         m_server   = nullptr;
-    GameController* m_gameCtrl = nullptr;
+    std::unique_ptr<GameMap>        m_serverMap;
+    std::unique_ptr<GameState>      m_serverState;
+    std::unique_ptr<Server>         m_server;
+    std::unique_ptr<GameController> m_gameCtrl;
+
+    // true dok namerno prekidamo vezu, da ne prikazemo "veza prekinuta".
+    bool m_leaving = false;
 };
+
 #endif // MAINWINDOW_H
