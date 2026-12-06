@@ -28,7 +28,7 @@ set(PROJECT_SOURCES
     src/ui/PlayerItem.cpp
     src/ui/GameScreen.cpp
     src/ui/TaskDialog.cpp
-    src/ui/EMergencyDialog.cpp
+    src/ui/EmergencyDialog.cpp
     include/ui/mainwindow.h
     include/ui/StartScreen.h
     include/ui/LobbyScreen.h
