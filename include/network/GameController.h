@@ -10,20 +10,44 @@
 #include "game/VotingSession.h"
 #include "game/GameState.h"
 
+#include <QObject>
+#include <QTimer>
+#include <QElapsedTimer>
+
+
 class GameController : public QObject
 {
 private:
     Server* m_server;
     GameState* m_state;
+
     QTimer m_tickTimer;
     QTimer m_snapshotTimer; // PositionSnapshot: 50 ms
     QTimer m_meetingTimer;
     VotingSession* m_voting = nullptr;
+    QTimer m_stateSnapshotTimer;
+
+
+    //uvodim i m_tickClock, meri proteklo vreme za računanje dt
+    //- vreme koje je prošlo od
+    //prethodnog poziva tick(), izraženo u sekundama.
+    QElapsedTimer m_tickClock;
+    quint32 m_positionSnapshotTick = 0;
 
     double m_emergencyCooldown;
 
     //constexpr znači da vrednost mora biti poznata kada se program bude kompajlirao
+    static constexpr double TASK_RANGE         = 70.0;  // px
+    static constexpr double KILL_RANGE         = 65.0;  // px
     static constexpr double KILL_COOLDOWN      = 25.0;  // sekundi
+    static constexpr double REPORT_RANGE = 70.0;  // px
+
+
+    static constexpr double MOVE_SPEED         = 180.0; // px/s
+    static constexpr double DISCUSSION_TIME    = 30.0;  // sekundi
+    static constexpr double VOTING_TIME        = 45.0;  // sekundi
+
+    static constexpr double EMERGENCY_RANGE    = 70.0;  // px
     static constexpr double EMERGENCY_COOLDOWN = 30.0;  // sekundi
 
     static constexpr int    SKIN_COUNT         = 16;
