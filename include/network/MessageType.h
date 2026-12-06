@@ -21,8 +21,8 @@ enum class MessageType
     UdpRegistered,
     PositionSnapshot,
     EmergencyMeeting,
-    Invalid,
-    ChooseSkin
+    ChooseSkin,
+    Invalid
 };
 
 #endif
