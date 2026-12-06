@@ -174,6 +174,59 @@ void GameController::handleStartGame( int playerId, const Message& msg)
     startGame();
 }
 
+void GameController::assignTasks()
+{
+    GameMap* map = m_state->getMap();
+
+    if (map == nullptr) {
+        return;
+    }
+
+    const auto stations = map->taskStations();
+
+    if (stations.isEmpty()) {
+        return;
+    }
+
+    const int stationCount = static_cast<int>(stations.size());
+    const int taskCount = qMin(3, stationCount);
+
+    int nextTaskId = 1;
+
+    const auto players = m_state->players();
+
+    for (const auto& copy : players) {
+        Player* player = m_state->player(copy.id());
+
+        if (player->isImpostor()) {
+            continue;
+        }
+
+        QSet<int> selectedStations;
+
+        while (selectedStations.size() < taskCount) {
+            const int index =
+                QRandomGenerator::global()->bounded(stationCount);
+
+            // Ovaj igrac vec ima task na toj stanici.
+            if (selectedStations.contains(index)) {
+                continue;
+            }
+
+            selectedStations.insert(index);
+
+            auto* task = Task::create(
+                TaskType::WireTask,
+                nextTaskId++,
+                QStringLiteral("Povezi zice"),
+                stations[index]
+            );
+
+            player->assignTask(task);
+        }
+    }
+}
+
 // onMessage ce na osnovu tipa poruke da pozove odgovarajuci handler za nju
 void GameController::onMessage(int playerId, const Message& msg)
 {
