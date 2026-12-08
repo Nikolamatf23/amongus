@@ -12,6 +12,10 @@ constexpr int SKIN_COUNT=16;
 constexpr int MAP_WIDTH=2880;
 constexpr int MAP_HEIGHT=1472;
 
+constexpr double DISCUSSION_TIME    = 30.0;
+constexpr double VOTING_TIME        = 45.0;
+constexpr double EMERGENCY_COOLDOWN = 30.0;
+
 
 enum class Role{
     Crewmate,

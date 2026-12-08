@@ -44,11 +44,9 @@ private:
 
 
     static constexpr double MOVE_SPEED         = 180.0; // px/s
-    static constexpr double DISCUSSION_TIME    = 30.0;  // sekundi
-    static constexpr double VOTING_TIME        = 45.0;  // sekundi
+
 
     static constexpr double EMERGENCY_RANGE    = 70.0;  // px
-    static constexpr double EMERGENCY_COOLDOWN = 30.0;  // sekundi
 
 
     void handleChooseSkin(int playerId, const Message& msg);
