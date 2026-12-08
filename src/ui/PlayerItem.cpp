@@ -1,5 +1,5 @@
 #include "ui/PlayerItem.h"
-
+#include "game/GameTypes.h"
 #include <QPainter>
 #include <QStyleOptionGraphicsItem>
 #include <QDebug>
@@ -9,8 +9,7 @@ namespace
 constexpr int SPRITE_SIZE = 50;
 constexpr int ANIMATION_INTERVAL = 150;
 constexpr int FRAME_COUNT = 4;
-constexpr int MIN_SKIN_ID = 1;
-constexpr int MAX_SKIN_ID = 16;
+
 }
 
 PlayerItem::PlayerItem(QGraphicsItem* parent)
@@ -88,8 +87,8 @@ void PlayerItem::setName(const QString& name)
 void PlayerItem::setSkinId(int skinId)
 {
     // Podržavamo skinove od 1 do 16.
-    if (skinId < MIN_SKIN_ID || skinId > MAX_SKIN_ID) {
-        skinId = 1;
+    if (skinId < MIN_SKIN_ID || skinId > SKIN_COUNT) {
+        skinId = MIN_SKIN_ID;
     }
 
     if (m_skinId == skinId) {

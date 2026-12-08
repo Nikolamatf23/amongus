@@ -83,7 +83,7 @@ GameController::~GameController()
 
 void GameController::startGame()
 {
-    if (m_state->players().size() < 4 ||
+    if (m_state->players().size() < MIN_PLAYERS ||
         m_state->phase() != GamePhase::Lobby) {
         return;
         }
@@ -100,7 +100,7 @@ void GameController::startGame()
         player->setInputDir(QPointF(0, 0));
         player->setAlive(true);
         player->setKillCooldown(
-            player->isImpostor() ? KILL_COOLDOWN : 0.0
+            player->isImpostor() ? Player::KILL_COOLDOWN : 0.0
         );
     }
     m_state->setPhase(GamePhase::Playing);
@@ -137,7 +137,7 @@ void GameController::assignRoles()
     const auto players = m_state->players();
     const int playerCount = static_cast<int>(players.size());
 
-    if (playerCount < 4) {
+    if (playerCount < MIN_PLAYERS) {
         return;
     }
     // u zavisnosti od broja igraca biramo koliko impostora imamo
@@ -367,7 +367,7 @@ void GameController::handleChooseSkin(int playerId, const Message& msg)
     }
 
     const int skinId = content.value("skinId").toInt(1);
-    if (skinId < 1 || skinId > SKIN_COUNT) {
+    if (skinId < MIN_SKIN_ID || skinId > SKIN_COUNT) {
         return;
     }
 
@@ -481,7 +481,7 @@ void GameController::handleKill(int playerId, const Message& msg)
         DeadBody(target->id(), target->pos())
     );
 
-    attacker->setKillCooldown(KILL_COOLDOWN);
+    attacker->setKillCooldown(Player::KILL_COOLDOWN);
 
     // Obavestavamo klijente o promeni.
     sendSnapshot();

@@ -39,7 +39,7 @@ private:
     //constexpr znači da vrednost mora biti poznata kada se program bude kompajlirao
     static constexpr double TASK_RANGE         = 70.0;  // px
     static constexpr double KILL_RANGE         = 65.0;  // px
-    static constexpr double KILL_COOLDOWN      = 25.0;  // sekundi
+
     static constexpr double REPORT_RANGE = 70.0;  // px
 
 
@@ -50,7 +50,6 @@ private:
     static constexpr double EMERGENCY_RANGE    = 70.0;  // px
     static constexpr double EMERGENCY_COOLDOWN = 30.0;  // sekundi
 
-    static constexpr int    SKIN_COUNT         = 16;
 
     void handleChooseSkin(int playerId, const Message& msg);
     void handleJoin(int playerId, const Message& msg);
