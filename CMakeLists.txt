@@ -85,6 +85,7 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
         include/ui/TaskWidget.h
         include/ui/WireTaskWidget.h
         src/ui/WireTaskWidget.cpp
+        include/ui/InstructionsScreen.h
     )
 else()
     if(ANDROID)
