@@ -21,6 +21,7 @@ set(PROJECT_SOURCES
 
     src/ui/mainwindow.cpp
     src/ui/StartScreen.cpp
+    src/ui/InstructionsScreen.cpp
     src/ui/LobbyScreen.cpp
     src/ui/ChatWidget.cpp
     src/ui/VotingScreen.cpp
@@ -31,6 +32,7 @@ set(PROJECT_SOURCES
     src/ui/EmergencyDialog.cpp
     include/ui/mainwindow.h
     include/ui/StartScreen.h
+    include/ui/InstructionsScreen.h
     include/ui/LobbyScreen.h
     include/ui/ChatWidget.h
     include/ui/VotingScreen.h

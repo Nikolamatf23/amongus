@@ -15,6 +15,7 @@ StartScreen::StartScreen(QWidget* parent)
     , m_ipEdit(new QLineEdit(this))
     , m_hostBtn(new QPushButton(tr("Host"), this))
     , m_joinBtn(new QPushButton(tr("Join"), this))
+    , m_helpBtn(new QPushButton(tr("Uputstvo"), this))
     , m_background(QStringLiteral(":/ui/startScreenBackground.png"))
 {
     auto* title = new QLabel(tr("Among Us"), this);
@@ -50,6 +51,8 @@ StartScreen::StartScreen(QWidget* parent)
     box->addSpacing(20);
     box->addLayout(form);
     box->addLayout(buttons);
+    box->addSpacing(6);
+    box->addWidget(m_helpBtn);
 
     // Panel je centriran i ne siri se preko celog prozora.
     auto* outer = new QVBoxLayout(this);
@@ -66,6 +69,8 @@ StartScreen::StartScreen(QWidget* parent)
     connect(m_joinBtn, &QPushButton::clicked, this, [this] {
         emit joinClicked(m_nameEdit->text().trimmed(), m_ipEdit->text().trimmed());
     });
+
+    connect(m_helpBtn, &QPushButton::clicked, this, &StartScreen::instructionsClicked);
 
     updateButtons();
 }

@@ -8,13 +8,13 @@ class QString;
 
 class InstructionsScreen : public QWidget
 {
-    // Q_OBJECT;
+    Q_OBJECT;
 
 public:
     explicit InstructionsScreen(QWidget* parent=nullptr);
 
-// signals:
-//     void backClicked();
+signals:
+    void backClicked();
 
 protected:
     void paintEvent(QPaintEvent* event) override;

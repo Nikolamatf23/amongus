@@ -6,6 +6,7 @@
 #include "ui/LobbyScreen.h"
 #include "ui/StartScreen.h"
 #include "ui/VotingScreen.h"
+#include "ui/InstructionsScreen.h"
 
 #include "game/ChatMessage.h"
 #include "game/GameMap.h"
@@ -25,6 +26,7 @@ MainWindow::MainWindow(QWidget* parent)
     , m_lobby(new LobbyScreen(m_stack))
     , m_voting(new VotingScreen(m_stack))
     , m_over(new GameOverScreen(m_stack))
+    , m_instructions(new InstructionsScreen(m_stack))
 {
     setWindowTitle(tr("Among Us"));
     resize(1024, 720);
@@ -35,11 +37,18 @@ MainWindow::MainWindow(QWidget* parent)
     m_stack->addWidget(m_lobby);
     m_stack->addWidget(m_voting);
     m_stack->addWidget(m_over);
+    m_stack->addWidget(m_instructions);
     setCentralWidget(m_stack);
 
     // ---- UI -> MainWindow ----
     connect(m_start, &StartScreen::hostClicked, this, &MainWindow::onHost);
     connect(m_start, &StartScreen::joinClicked, this, &MainWindow::onJoin);
+    connect(m_start, &StartScreen::instructionsClicked, this, [this] {
+        showScreen(m_instructions);
+    });
+    connect(m_instructions, &InstructionsScreen::backClicked, this, [this] {
+        showScreen(m_start);
+    });
     connect(m_lobby, &LobbyScreen::leaveClicked, this, &MainWindow::backToMenu);
     // TODO: kad GameOverScreen dobije dugme "Nazad u meni" (signal backToMenuClicked):
     //   connect(m_over, &GameOverScreen::backToMenuClicked, this, &MainWindow::backToMenu);

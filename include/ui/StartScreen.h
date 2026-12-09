@@ -31,6 +31,7 @@ public:
 signals:
     void hostClicked(const QString& name);
     void joinClicked(const QString& name, const QString& ip);
+    void instructionsClicked();
 
 protected:
     // Crta pozadinsku sliku preko celog ekrana ("cover": bez razvlacenja, visak se odseca).
@@ -44,6 +45,7 @@ private:
     QLineEdit*   m_ipEdit;
     QPushButton* m_hostBtn;
     QPushButton* m_joinBtn;
+    QPushButton* m_helpBtn;
     bool         m_busy = false;
 
     QPixmap      m_background;   // original iz :/ui/startScreenBackground.png

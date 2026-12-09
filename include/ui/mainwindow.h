@@ -32,6 +32,7 @@ class LobbyScreen;
 class GameScreen;
 class VotingScreen;
 class GameOverScreen;
+class InstructionsScreen;
 
 class Client;
 class ClientController;
@@ -75,6 +76,7 @@ private:
     LobbyScreen*    m_lobby;
     VotingScreen*   m_voting;
     GameOverScreen* m_over;
+    InstructionsScreen* m_instructions;
 
     // GameScreen drzi pokazivac na ClientController, pa se pravi i brise
     // zajedno sa klijentskom sesijom (createClientSession / destroyClientSession).
