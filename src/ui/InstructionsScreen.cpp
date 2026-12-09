@@ -249,21 +249,17 @@ void InstructionsScreen::paintEvent(QPaintEvent* event)
 {
     QPainter p(this);
 
-    if (m_background.isNull()) {
-        p.fillRect(rect(), Qt::black);
-    } else {
         // Skaliranje je skupo, pa se radi samo kad se promeni velicina ekrana.
-        if (m_scaledFor != size()) {
-            m_scaled = m_background.scaled(size(), Qt::KeepAspectRatioByExpanding,
+    if (m_scaledFor != size()) {
+        m_scaled = m_background.scaled(size(), Qt::KeepAspectRatioByExpanding,
                                            Qt::SmoothTransformation);
-            m_scaledFor = size();
-        }
-        const int x = (width()  - m_scaled.width())  / 2;
-        const int y = (height() - m_scaled.height()) / 2;
-        p.drawPixmap(x, y, m_scaled);
+        m_scaledFor = size();
     }
+    const int x = (width()  - m_scaled.width())  / 2;
+    const int y = (height() - m_scaled.height()) / 2;
+    p.drawPixmap(x, y, m_scaled);
 
-    QWidget::paintEvent(event);
+
 }
 
 void InstructionsScreen::keyPressEvent(QKeyEvent* event)
