@@ -57,6 +57,11 @@ MainWindow::MainWindow(QWidget* parent)
     connect(m_lobby, &LobbyScreen::startClicked, this, [this] {
         if (m_ctrl) m_ctrl->requestStart();
     });
+
+    connect(m_lobby, &LobbyScreen::skinChosen, this, [this](int skinId) {
+        if (m_ctrl) m_ctrl->chooseSkin(skinId);
+    });
+
     connect(m_voting, &VotingScreen::voteCast, this, [this](int targetId) {
         if (m_ctrl) m_ctrl->castVote(targetId);
     });
@@ -180,6 +185,8 @@ void MainWindow::onJoin(const QString& name, const QString& ip)
 void MainWindow::onLobbyChanged()
 {
     m_lobby->updatePlayers(m_state->players());
+
+    m_lobby->setMySkinId(m_ctrl->mySkinId());
     if (m_stack->currentWidget() == m_start) {
         // Prvi LobbyUpdate znaci da smo uspesno usli.
         m_start->setBusy(false);

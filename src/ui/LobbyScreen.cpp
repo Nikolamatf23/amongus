@@ -1,5 +1,5 @@
 #include "ui/LobbyScreen.h"
-
+#include "ui/SkinPicker.h"
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -15,6 +15,8 @@ LobbyScreen::LobbyScreen(QWidget* parent)
     , m_startBtn(new QPushButton(tr("Start"), this))
     , m_leaveBtn(new QPushButton(tr("Napusti"), this))
     , m_infoLabel(new QLabel(this))
+    , m_skinBtn(new QPushButton(QStringLiteral("Choose skin"), this))
+    , m_skinPicker(new SkinPicker(this))
     , m_background(QStringLiteral(":/ui/lobbyScreenBackground.jpg"))
 {
     auto* title = new QLabel(tr("Lobby"), this);
@@ -28,6 +30,7 @@ LobbyScreen::LobbyScreen(QWidget* parent)
     auto* buttons = new QHBoxLayout;
     buttons->addWidget(m_leaveBtn);
     buttons->addStretch();
+    buttons->addWidget(m_skinBtn);
     buttons->addWidget(m_startBtn);
 
     // Sadrzaj je u poluprovidnom tamnom panelu da bi se citao preko slike.
@@ -56,6 +59,14 @@ LobbyScreen::LobbyScreen(QWidget* parent)
 
     connect(m_startBtn, &QPushButton::clicked, this, &LobbyScreen::startClicked);
     connect(m_leaveBtn, &QPushButton::clicked, this, &LobbyScreen::leaveClicked);
+    connect(m_skinBtn, &QPushButton::clicked, this, [this] {
+        m_skinPicker->setCurrentSkin(m_mySkinId);
+        m_skinPicker->adjustSize();
+        m_skinPicker->move(m_skinBtn->mapToGlobal(QPoint(0, m_skinBtn->height() + 4)));
+        m_skinPicker->show();
+    });
+    connect(m_skinPicker, &SkinPicker::skinSelected, this, &LobbyScreen::skinChosen);
+    setMySkinId(m_mySkinId);
 
     setHost(false);
 }
@@ -100,4 +111,11 @@ void LobbyScreen::updatePlayers(const QList<Player>& players)
         swatch.fill(Qt::gray);
         m_playerList->addItem(new QListWidgetItem(QIcon(swatch), p.name()));
     }
+}
+
+void LobbyScreen::setMySkinId(int skinId)
+{
+    m_mySkinId = skinId;
+    m_skinBtn->setIcon(QIcon(SkinPicker::iconPath(skinId)));
+    m_skinPicker->setCurrentSkin(skinId);
 }

@@ -21,6 +21,7 @@
 class QLabel;
 class QListWidget;
 class QPushButton;
+class SkinPicker;
 
 class LobbyScreen : public QWidget
 {
@@ -31,10 +32,12 @@ public:
 
     void setHost(bool isHost);
     void updatePlayers(const QList<Player>& players);
+    void setMySkinId(int skinId);
 
 signals:
     void startClicked();
     void leaveClicked();
+    void skinChosen(int skinId);
 
 protected:
     // Crta pozadinsku sliku preko celog ekrana ("cover": bez razvlacenja, visak se odseca).
@@ -45,6 +48,10 @@ private:
     QPushButton* m_startBtn;
     QPushButton* m_leaveBtn;
     QLabel*      m_infoLabel;
+
+    QPushButton* m_skinBtn;
+    SkinPicker*  m_skinPicker;
+    int          m_mySkinId = 1;
 
     QPixmap      m_background;   // original iz :/ui/lobbyScreenBackground.jpg
     QPixmap      m_scaled;       // kes skalirane slike...
