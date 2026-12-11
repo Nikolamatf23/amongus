@@ -520,5 +520,5 @@ void GameScreen::onEmergencyClicked()
             }
         });
 
-    dialog.exec();*/
+    dialog.exec();
 }
