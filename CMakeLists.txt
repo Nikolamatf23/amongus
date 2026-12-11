@@ -89,7 +89,6 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
         src/ui/WireTaskWidget.cpp
         include/ui/InstructionsScreen.h
         src/ui/InstructionsScreen.cpp
-        src/game/test_player.cpp
     )
 else()
     if(ANDROID)
@@ -139,3 +138,25 @@ install(TARGETS AmongUs
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(AmongUs)
 endif()
+
+find_package(Catch2 3 REQUIRED)
+
+add_executable(AmongUsTests
+    src/game/test_player.cpp
+    src/game/Player.cpp
+    src/game/Task.cpp
+    src/game/tasks/WireTask.cpp
+    include/game/Player.h
+    include/game/Task.h
+    include/game/tasks/WireTask.h
+)
+
+target_include_directories(AmongUsTests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/ui"
+)
+
+target_link_libraries(AmongUsTests PRIVATE
+    Catch2::Catch2WithMain
+    Qt${QT_VERSION_MAJOR}::Widgets
+)

@@ -4,6 +4,8 @@
 
 #include <QPointF>
 
+#include <cmath>
+
 
 TEST_CASE("Player::Player(int id, const QString& name) tests","[player]")
 {
