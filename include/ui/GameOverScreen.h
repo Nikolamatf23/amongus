@@ -15,6 +15,7 @@
 #include "game/Player.h"
 
 #include <QList>
+#include <QPixmap>
 #include <QWidget>
 
 class QLabel;
@@ -33,10 +34,18 @@ public:
 signals:
     void backToMenuClicked();
 
+protected:
+    // Crta pozadinsku sliku preko celog ekrana ("cover": bez razvlacenja, visak se odseca).
+    void paintEvent(QPaintEvent* event) override;
+
 private:
     QLabel*      m_winnerLabel;
     QListWidget* m_roleList;
     QPushButton* m_backBtn;
+
+    QPixmap      m_background;   // original iz :/ui/gameOverScreenBackground.jpg
+    QPixmap      m_scaled;       // kes skalirane slike...
+    QSize        m_scaledFor;    // ...i velicina ekrana za koju je skalirana
 };
 
 #endif // GAMEOVERSCREEN_H
