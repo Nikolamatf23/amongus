@@ -89,6 +89,7 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
         src/ui/WireTaskWidget.cpp
         include/ui/InstructionsScreen.h
         src/ui/InstructionsScreen.cpp
+        src/game/test_player.cpp
     )
 else()
     if(ANDROID)
