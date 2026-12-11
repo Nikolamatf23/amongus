@@ -11,16 +11,15 @@
 //    + showResult(w: Winner, players)
 // ============================================================================
 
+#include "game/GameTypes.h"
+#include "game/Player.h"
+
 #include <QList>
 #include <QWidget>
 
 class QLabel;
 class QListWidget;
-
-// TODO: zameniti sa #include "game/GameTypes.h" i "game/Player.h"
-//       kad model bude popunjen.
-enum class Winner;
-class Player;
+class QPushButton;
 
 class GameOverScreen : public QWidget
 {
@@ -31,9 +30,13 @@ public:
 
     void showResult(Winner w, const QList<Player>& players);
 
+signals:
+    void backToMenuClicked();
+
 private:
-    QLabel*      m_winnerLabel = nullptr;
-    QListWidget* m_roleList    = nullptr;
+    QLabel*      m_winnerLabel;
+    QListWidget* m_roleList;
+    QPushButton* m_backBtn;
 };
 
 #endif // GAMEOVERSCREEN_H

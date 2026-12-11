@@ -50,8 +50,7 @@ MainWindow::MainWindow(QWidget* parent)
         showScreen(m_start);
     });
     connect(m_lobby, &LobbyScreen::leaveClicked, this, &MainWindow::backToMenu);
-    // TODO: kad GameOverScreen dobije dugme "Nazad u meni" (signal backToMenuClicked):
-    //   connect(m_over, &GameOverScreen::backToMenuClicked, this, &MainWindow::backToMenu);
+    connect(m_over,  &GameOverScreen::backToMenuClicked, this, &MainWindow::backToMenu);
 
     // ---- UI -> ClientController ----
     // m_ctrl se pravi iznova za svaku sesiju, zato lambde, a ne direktna veza.
