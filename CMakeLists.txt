@@ -89,6 +89,8 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
         src/ui/WireTaskWidget.cpp
         include/ui/InstructionsScreen.h
         src/ui/InstructionsScreen.cpp
+        include/ui/SkinPicker.h
+        src/ui/SkinPicker.cpp
     )
 else()
     if(ANDROID)
