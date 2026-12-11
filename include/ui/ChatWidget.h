@@ -14,13 +14,12 @@
 //    <<signal>> messageSubmitted(text)
 // ============================================================================
 
+#include "game/ChatMessage.h"
+
 #include <QWidget>
 
 class QLineEdit;
 class QTextEdit;
-
-// TODO: zameniti sa #include "game/ChatMessage.h" kad model bude popunjen.
-class ChatMessage;
 
 class ChatWidget : public QWidget
 {
@@ -37,8 +36,8 @@ signals:
     void messageSubmitted(const QString& text);
 
 private:
-    QTextEdit* m_history = nullptr;
-    QLineEdit* m_input   = nullptr;
+    QTextEdit* m_history;
+    QLineEdit* m_input;
 };
 
 #endif // CHATWIDGET_H

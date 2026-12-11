@@ -11,16 +11,16 @@
 //    + showResult(w: Winner, players)
 // ============================================================================
 
+#include "game/GameTypes.h"
+#include "game/Player.h"
+
 #include <QList>
+#include <QPixmap>
 #include <QWidget>
 
 class QLabel;
 class QListWidget;
-
-// TODO: zameniti sa #include "game/GameTypes.h" i "game/Player.h"
-//       kad model bude popunjen.
-enum class Winner;
-class Player;
+class QPushButton;
 
 class GameOverScreen : public QWidget
 {
@@ -31,9 +31,21 @@ public:
 
     void showResult(Winner w, const QList<Player>& players);
 
+signals:
+    void backToMenuClicked();
+
+protected:
+    // Crta pozadinsku sliku preko celog ekrana ("cover": bez razvlacenja, visak se odseca).
+    void paintEvent(QPaintEvent* event) override;
+
 private:
-    QLabel*      m_winnerLabel = nullptr;
-    QListWidget* m_roleList    = nullptr;
+    QLabel*      m_winnerLabel;
+    QListWidget* m_roleList;
+    QPushButton* m_backBtn;
+
+    QPixmap      m_background;   // original iz :/ui/gameOverScreenBackground.jpg
+    QPixmap      m_scaled;       // kes skalirane slike...
+    QSize        m_scaledFor;    // ...i velicina ekrana za koju je skalirana
 };
 
 #endif // GAMEOVERSCREEN_H
