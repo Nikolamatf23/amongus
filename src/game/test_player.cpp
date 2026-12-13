@@ -245,6 +245,187 @@ TEST_CASE("Player::setAlive(bool alive) tests", "[player]")
     }
 }
 
+TEST_CASE("Player::canKill() tests","[player]")
+{
+    SECTION("Given a crewmate with no cooldown, "
+            "When checking canKill, "
+            "Then it returns false.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setRole(Role::Crewmate);
+        player.setKillCooldown(0.0);
+
+        //Act and Assert
+        REQUIRE_FALSE(player.canKill());
+    }
+
+    SECTION("Given an impostor with no cooldown, "
+            "When checking canKill, "
+            "Then it returns true.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setRole(Role::Impostor);
+        player.setKillCooldown(0.0);
+
+        //Act and Assert
+        REQUIRE(player.canKill());
+    }
+
+    SECTION("Given an impostor with an active cooldown, "
+            "When checking canKill, "
+            "Then it returns false.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setRole(Role::Impostor);
+        player.setKillCooldown(1.5);
+
+        //Act and Assert
+        REQUIRE_FALSE(player.canKill());
+    }
+
+    SECTION("Given a dead impostor with no cooldown, "
+            "When checking canKill, "
+            "Then it returns false.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setRole(Role::Impostor);
+        player.setKillCooldown(0.0);
+        player.setAlive(false);
+
+        //Act and Assert
+        REQUIRE_FALSE(player.canKill());
+    }
+}
+
+TEST_CASE("Player::resetKillCooldown() tests", "[player]")
+{
+    SECTION("Given an impostor that can kill, "
+            "When resetting the kill cooldown, "
+            "Then the cooldown is KILL_COOLDOWN and the impostor cannot kill.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setRole(Role::Impostor);
+
+        //Act
+        player.resetKillCooldown();
+
+        //Assert
+        REQUIRE(player.killCooldown() == Catch::Approx(Player::KILL_COOLDOWN));
+        REQUIRE_FALSE(player.canKill());
+    }
+}
+
+TEST_CASE("Player::tickCooldown(double dt) tests","[player]")
+{
+    SECTION("Given a cooldown of 10 seconds, "
+            "When thicking 2.5 seconds, "
+            "Then the cooldown is 7.5 seconds.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setKillCooldown(10.0);
+
+        //Act
+        player.tickCooldown(2.5);
+
+        //Assert
+        REQUIRE(player.killCooldown()==Catch::Approx(7.5));
+
+    }
+
+    SECTION("Given a cooldown of 1 second, "
+            "When ticking 5 seconds, "
+            "Then the cooldown is 0 and not negative.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setKillCooldown(1.0);
+
+        //Act
+        player.tickCooldown(5.0);
+
+        //Assert
+        REQUIRE(player.killCooldown() == 0.0);
+    }
+
+    SECTION("Given a cooldown of 4 seconds, "
+            "When ticking 0 or a negative dt, "
+            "Then the cooldown is unchanged.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setKillCooldown(4.0);
+
+        //Act
+        player.tickCooldown(0.0);
+        player.tickCooldown(-3.0);
+
+        //Assert
+        REQUIRE(player.killCooldown() == Catch::Approx(4.0));
+    }
+
+    SECTION("Given an impostor that has just killed, "
+            "When the full cooldown passes, "
+            "Then the impostor can kill again.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setRole(Role::Impostor);
+        player.resetKillCooldown();
+
+        //Act
+        player.tickCooldown(Player::KILL_COOLDOWN);
+
+        //Assert
+        REQUIRE(player.killCooldown() == Catch::Approx(0.0));
+        REQUIRE(player.canKill());
+    }
+}
+
+TEST_CASE("Player::isNear(const QPointF& point, double range) tests", "[player]")
+{
+    SECTION("Given a point exactly at the edge of the range, "
+            "When checking isNear, "
+            "Then it returns true.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setPos(QPointF(0,0));
+
+        //Act and Assert
+        REQUIRE(player.isNear(QPointF(3, 4), 5.0));
+    }
+
+    SECTION("Given a point just outside the range, "
+            "When checking isNear, "
+            "Then it returns false.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+
+        //Act and Assert
+        REQUIRE_FALSE(player.isNear(QPointF(3, 4), 4.99));
+    }
+
+    SECTION("Given a player that is not at the origin, "
+            "When checking isNear, "
+            "Then the distance is measured from the player's position.")
+    {
+        //Arrange
+        Player player(7,QStringLiteral("Milos"));
+        player.setPos(QPointF(10, 10));
+
+        //Act and Assert
+        REQUIRE(player.isNear(QPointF(13, 14), 5.0));
+        REQUIRE_FALSE(player.isNear(QPointF(0, 0), 5.0));
+    }
+}
+
 
 
 
