@@ -1,5 +1,6 @@
 #include "game/Task.h"
 #include "game/tasks/WireTask.h"
+#include "game/tasks/ColorButtonTask.h"
 
 Task::Task(int id,
            const QString& name,
@@ -49,7 +50,8 @@ Task* Task::create(TaskType type,
     switch(type){
     case TaskType::WireTask:
         return new WireTask(id,name,stationPos);
-        break;
+    case TaskType::ColorButtonTask:
+        return new ColorButtonTask(id, name, stationPos);
     }
 
     return nullptr;
@@ -62,8 +64,8 @@ QString Task::typeToString(TaskType type)
     switch(type){
     case TaskType::WireTask:
         return QStringLiteral("WireTask");
-
-        // za sad ovoliko dok se ne dodaju jos taskova
+        case TaskType::ColorButtonTask:
+            return QStringLiteral("ColorButtonTask");
     }
 
     return QString();
@@ -73,6 +75,11 @@ bool Task::typeFromString(const QString& text,TaskType& out)
 {
     if(text==QLatin1String("WireTask")){
         out=TaskType::WireTask;
+        return true;
+    }
+
+    if(text==QLatin1String("ColorButtonTask")){
+        out=TaskType::ColorButtonTask;
         return true;
     }
 

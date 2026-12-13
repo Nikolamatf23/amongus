@@ -217,9 +217,9 @@ void GameController::assignTasks()
             selectedStations.insert(index);
 
             auto* task = Task::create(
-                TaskType::WireTask,
+                TaskType::ColorButtonTask,
                 nextTaskId++,
-                QStringLiteral("Povezi zice"),
+                QStringLiteral("Zelena boja"),
                 stations[index]
             );
 

@@ -50,7 +50,7 @@ private:
     QVector<bool> m_connected;
     int m_dragging =-1;
     QPointF m_mouse;
-    bool m_solved;
+    bool m_solved = false;
 };
 
 #endif // WIRETASKWIDGET_H

@@ -8,8 +8,8 @@
 
 enum class TaskType
 {
-    WireTask
-    // dok ne smislimo druge, za sad ovoliko
+    WireTask,
+    ColorButtonTask
 };
 
 class Task : public QObject

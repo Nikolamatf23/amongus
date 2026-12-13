@@ -77,6 +77,10 @@ set(PROJECT_SOURCES
 
     ui.qrc
     resources.qrc
+        include/game/tasks/ColorButtonTask.h
+        include/ui/ColorButtonTaskWidget.h
+        src/ui/ColorButtonTaskWidget.cpp
+        src/game/tasks/ColorButtonTask.cpp
 )
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
