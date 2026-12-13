@@ -166,8 +166,20 @@ void ColorButtonTaskWidget::drawDome(QPainter& p) const
 
     // odsjaj
     p.setPen(Qt::NoPen);
-    p.setBrush(QColor(255, 255, 255, 75));
-    p.drawEllipse(ellipseRect(top + QPointF(-24, -30), 44, 17));
+    p.save();
+    p.translate(top + QPointF(-30, -30));
+    p.rotate(-18);                       // prati zakrivljenost ivice
+
+    QLinearGradient shine(0, -18, 0, 18);
+    shine.setColorAt(0.0, QColor(255, 255, 255, 170));
+    shine.setColorAt(1.0, QColor(255, 255, 255, 0));   // bledi ka dole
+    p.setBrush(shine);
+    p.drawEllipse(ellipseRect(QPointF(0, 0), 42, 18));
+
+    // mala ostra tacka svetla
+    p.setBrush(QColor(255, 255, 255, 200));
+    p.drawEllipse(ellipseRect(QPointF(-20, -5), 7, 4));
+    p.restore();
 }
 
 void ColorButtonTaskWidget::paintEvent(QPaintEvent*)
