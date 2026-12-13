@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 #include "game/Player.h"
+#include "game/tasks/WireTask.h"
 #include <catch2/catch_approx.hpp>
 
 #include <QPointF>
@@ -423,6 +424,98 @@ TEST_CASE("Player::isNear(const QPointF& point, double range) tests", "[player]"
         //Act and Assert
         REQUIRE(player.isNear(QPointF(13, 14), 5.0));
         REQUIRE_FALSE(player.isNear(QPointF(0, 0), 5.0));
+    }
+}
+
+TEST_CASE("Player::assignTask(Task* t) tests", "[player]")
+{
+    SECTION("Given a player without tasks, "
+            "When assigning two tasks, "
+            "Then the player has both tasks in order.")
+    {
+        //Arrange
+        WireTask t1(1, QStringLiteral("Wires 1"), QPointF(10, 10));
+        WireTask t2(2, QStringLiteral("Wires 2"), QPointF(20, 20));
+        Player player(7, QStringLiteral("Milos"));
+
+        //Act
+        player.assignTask(&t1);
+        player.assignTask(&t2);
+
+        //Assert
+        REQUIRE(player.tasks().size() == 2);
+        REQUIRE(player.tasks()[0] == &t1);
+        REQUIRE(player.tasks()[1] == &t2);
+    }
+
+    SECTION("Given a player, "
+            "When assigning nullptr, "
+            "Then the task is ignored.")
+    {
+        //Arrange
+        Player player(7, QStringLiteral("Milos"));
+
+        //Act
+        player.assignTask(nullptr);
+
+        //Assert
+        REQUIRE(player.tasks().isEmpty());
+    }
+
+    SECTION("Given a player that already has a task, "
+            "When assigning the same task again, "
+            "Then it is not added twice.")
+    {
+        //Arrange
+        WireTask t1(1, QStringLiteral("Wires 1"), QPointF(10, 10));
+        Player player(7, QStringLiteral("Milos"));
+        player.assignTask(&t1);
+
+        //Act
+        player.assignTask(&t1);
+
+        //Assert
+        REQUIRE(player.tasks().size() == 1);
+    }
+}
+
+TEST_CASE("Player::setTasks(const QVector<Task*>& tasks) tests", "[player]")
+{
+    WireTask t1(1, QStringLiteral("Wires 1"), QPointF(10, 10));
+    WireTask t2(2, QStringLiteral("Wires 2"), QPointF(20, 20));
+    WireTask t3(3, QStringLiteral("Wires 3"), QPointF(30, 30));
+
+    SECTION("Given a player with task 1, "
+            "When setting tasks 2 and 3, "
+            "Then the old list is replaced.")
+    {
+        //Arrange
+        Player player(7, QStringLiteral("Milos"));
+        player.assignTask(&t1);
+
+        //Act
+        player.setTasks({&t2, &t3});
+
+        //Assert
+        REQUIRE(player.tasks().size() == 2);
+        REQUIRE_FALSE(player.hasTask(1));
+        REQUIRE(player.hasTask(2));
+        REQUIRE(player.hasTask(3));
+    }
+
+    SECTION("Given a player with tasks, "
+            "When setting an empty list, "
+            "Then the player has no tasks.")
+    {
+        //Arrange
+        Player player(7, QStringLiteral("Milos"));
+        player.assignTask(&t1);
+
+        //Act
+        player.setTasks({});
+
+        //Assert
+        REQUIRE(player.tasks().isEmpty());
     }
 }
 
