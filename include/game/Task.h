@@ -9,7 +9,8 @@
 enum class TaskType
 {
     WireTask,
-    ColorButtonTask
+    ColorButtonTask,
+    ConnectDotsTask
 };
 
 class Task : public QObject

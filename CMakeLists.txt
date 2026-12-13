@@ -64,6 +64,7 @@ set(PROJECT_SOURCES
     src/game/Task.cpp
     src/game/VotingSession.cpp
     src/game/tasks/WireTask.cpp
+    src/game/tasks/ConnectDotsTask.cpp
     include/game/ChatMessage.h
     include/game/DeadBody.h
     include/game/GameMap.h
@@ -73,6 +74,7 @@ set(PROJECT_SOURCES
     include/game/Task.h
     include/game/tasks/WireTask.h
     include/game/VotingSession.h
+    include/game/tasks/ConnectDotsTask.h
         include/network/PlayerNetworkSession.h
 
     ui.qrc
@@ -97,6 +99,8 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
         src/ui/InstructionsScreen.cpp
         include/ui/SkinPicker.h
         src/ui/SkinPicker.cpp
+        include/ui/ConnectDotsTaskWidget.h
+        src/ui/ConnectDotsTaskWidget.cpp
     )
 else()
     if(ANDROID)
