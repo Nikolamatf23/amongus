@@ -1,4 +1,6 @@
 #include "network/Client.h"
+#include <QJsonDocument>
+#include <QJsonParseError>
 #include <QtEndian>
 
 namespace {

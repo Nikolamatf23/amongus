@@ -87,6 +87,8 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
         include/ui/TaskWidget.h
         include/ui/WireTaskWidget.h
         src/ui/WireTaskWidget.cpp
+        include/ui/FuelTaskWidget.h
+        src/ui/FuelTaskWidget.cpp
         include/ui/InstructionsScreen.h
         src/ui/InstructionsScreen.cpp
         include/ui/SkinPicker.h
