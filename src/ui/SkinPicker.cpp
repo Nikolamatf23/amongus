@@ -61,12 +61,3 @@ QString SkinPicker::iconPath(int skinId)
 {
     return QStringLiteral(":/players/skin%1_idle.png").arg(skinId, 2, 10, QLatin1Char('0'));
 }
-
-
-
-
-
-
-
-
-

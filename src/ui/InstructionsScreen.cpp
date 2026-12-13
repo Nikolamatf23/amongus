@@ -128,6 +128,10 @@ InstructionsScreen::InstructionsScreen(QWidget* parent)
 
 
     auto* content = new QWidget;
+
+
+
+
     content->setObjectName(QStringLiteral("instrContent"));
     auto* grid = new QGridLayout(content);
     grid->setContentsMargins(4, 4, 12, 4);

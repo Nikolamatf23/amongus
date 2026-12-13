@@ -30,7 +30,7 @@ TaskDialog::TaskDialog(Task* task,
 
     connect(content, &TaskWidget::solved, this, [this]() {
         if (m_controller != nullptr) {
-            m_controller->completeTask(m_taskId);
+            m_controller->completeTask(this->m_taskId);
         }
         // Kratka pauza da igrac vidi "Gotovo!", pa zatvaranje.
         QTimer::singleShot(400, this, &QDialog::accept);

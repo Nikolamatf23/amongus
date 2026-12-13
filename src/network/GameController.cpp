@@ -129,6 +129,7 @@ void GameController::startGame()
 
     m_tickTimer.start();
     m_snapshotTimer.start();
+    m_stateSnapshotTimer.start();  
 
 };
 
