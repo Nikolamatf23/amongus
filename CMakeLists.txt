@@ -20,22 +20,22 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Network)
 
 set(TASK_SOURCES
 
-        include/game/Task.h
+        src/game/Task.h
         src/game/Task.cpp
 
-        include/game/tasks/WireTask.h
+        src/game/tasks/WireTask.h
         src/game/tasks/WireTask.cpp
 
-        include/game/tasks/ColorButtonTask.h
+        src/game/tasks/ColorButtonTask.h
         src/game/tasks/ColorButtonTask.cpp
 
-        include/game/tasks/ConnectDotsTask.h
+        src/game/tasks/ConnectDotsTask.h
         src/game/tasks/ConnectDotsTask.cpp
 
-        include/game/tasks/FuelTask.h
+        src/game/tasks/FuelTask.h
         src/game/tasks/FuelTask.cpp
 
-        include/game/tasks/PotentiometerTask.h
+        src/game/tasks/PotentiometerTask.h
         src/game/tasks/PotentiometerTask.cpp
 )
 
@@ -47,108 +47,108 @@ set(PROJECT_SOURCES
 
         # Game
 
-        include/game/TaskStation.h
-        include/game/GameTypes.h
+        src/game/TaskStation.h
+        src/game/GameTypes.h
 
-        include/game/ChatMessage.h
+        src/game/ChatMessage.h
         src/game/ChatMessage.cpp
 
-        include/game/DeadBody.h
+        src/game/DeadBody.h
         src/game/DeadBody.cpp
 
-        include/game/GameMap.h
+        src/game/GameMap.h
         src/game/GameMap.cpp
 
-        include/game/GameState.h
+        src/game/GameState.h
         src/game/GameState.cpp
 
-        include/game/Player.h
+        src/game/Player.h
         src/game/Player.cpp
 
-        include/game/VotingSession.h
+        src/game/VotingSession.h
         src/game/VotingSession.cpp
 
         # Task widgets
 
-        include/ui/TaskWidget.h
+        src/ui/TaskWidget.h
         src/ui/TaskWidget.cpp
 
-        include/ui/TaskDialog.h
+        src/ui/TaskDialog.h
         src/ui/TaskDialog.cpp
 
-        include/ui/WireTaskWidget.h
+        src/ui/WireTaskWidget.h
         src/ui/WireTaskWidget.cpp
 
-        include/ui/ColorButtonTaskWidget.h
+        src/ui/ColorButtonTaskWidget.h
         src/ui/ColorButtonTaskWidget.cpp
 
-        include/ui/ConnectDotsTaskWidget.h
+        src/ui/ConnectDotsTaskWidget.h
         src/ui/ConnectDotsTaskWidget.cpp
 
-        include/ui/FuelTaskWidget.h
+        src/ui/FuelTaskWidget.h
         src/ui/FuelTaskWidget.cpp
 
-        include/ui/PotentiometerTaskWidget.h
+        src/ui/PotentiometerTaskWidget.h
         src/ui/PotentiometerTaskWidget.cpp
 
         # UI
 
-        include/ui/mainwindow.h
+        src/ui/mainwindow.h
         src/ui/mainwindow.cpp
 
-        include/ui/StartScreen.h
+        src/ui/StartScreen.h
         src/ui/StartScreen.cpp
 
-        include/ui/InstructionsScreen.h
+        src/ui/InstructionsScreen.h
         src/ui/InstructionsScreen.cpp
 
-        include/ui/LobbyScreen.h
+        src/ui/LobbyScreen.h
         src/ui/LobbyScreen.cpp
 
-        include/ui/ChatWidget.h
+        src/ui/ChatWidget.h
         src/ui/ChatWidget.cpp
 
-        include/ui/VotingScreen.h
+        src/ui/VotingScreen.h
         src/ui/VotingScreen.cpp
 
-        include/ui/GameOverScreen.h
+        src/ui/GameOverScreen.h
         src/ui/GameOverScreen.cpp
 
-        include/ui/PlayerItem.h
+        src/ui/PlayerItem.h
         src/ui/PlayerItem.cpp
 
-        include/ui/GameScreen.h
+        src/ui/GameScreen.h
         src/ui/GameScreen.cpp
 
-        include/ui/EmergencyDialog.h
+        src/ui/EmergencyDialog.h
         src/ui/EmergencyDialog.cpp
 
-        include/ui/SkinPicker.h
+        src/ui/SkinPicker.h
         src/ui/SkinPicker.cpp
 
         # Network
 
-        include/network/Client.h
+        src/network/Client.h
         src/network/Client.cpp
 
-        include/network/ClientConnection.h
+        src/network/ClientConnection.h
         src/network/ClientConnection.cpp
 
-        include/network/ClientController.h
+        src/network/ClientController.h
         src/network/ClientController.cpp
 
-        include/network/GameController.h
+        src/network/GameController.h
         src/network/GameController.cpp
 
-        include/network/Message.h
+        src/network/Message.h
         src/network/Message.cpp
 
-        include/network/MessageType.h
+        src/network/MessageType.h
 
-        include/network/Server.h
+        src/network/Server.h
         src/network/Server.cpp
 
-        include/network/PlayerNetworkSession.h
+        src/network/PlayerNetworkSession.h
 
         # Resources
 
@@ -178,8 +178,8 @@ else()
 endif()
 
 target_include_directories(AmongUs PRIVATE
-        include
-        include/ui
+        src
+        src/ui
 )
 
 target_link_libraries(AmongUs PRIVATE
@@ -227,24 +227,24 @@ add_executable(AmongUsTests
         src/game/test_player.cpp
         src/game/test_gamestate.cpp
 
-        include/game/Player.h
+        src/game/Player.h
         src/game/Player.cpp
 
-        include/game/GameState.h
+        src/game/GameState.h
         src/game/GameState.cpp
 
-        include/game/GameMap.h
+        src/game/GameMap.h
         src/game/GameMap.cpp
 
-        include/game/DeadBody.h
+        src/game/DeadBody.h
         src/game/DeadBody.cpp
 
         ${TASK_SOURCES}
 )
 
 target_include_directories(AmongUsTests PRIVATE
-        include
-        include/ui
+        src
+        src/ui
 )
 
 target_link_libraries(AmongUsTests PRIVATE

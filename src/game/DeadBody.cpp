@@ -1,4 +1,4 @@
-#include "../../include/game/DeadBody.h"
+#include "game/DeadBody.h"
 
 
 
