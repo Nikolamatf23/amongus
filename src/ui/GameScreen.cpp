@@ -371,10 +371,18 @@ void GameScreen::keyPressEvent(QKeyEvent* event)
 {
     const int key = event->key();
 
-    if (event->key() == Qt::Key_M) {
+    QPushButton* actionButton = nullptr;
+    switch (key) {
+    case Qt::Key_M: actionButton = m_mapButton; break;
+    case Qt::Key_K: actionButton = m_killButton; break;
+    case Qt::Key_E: actionButton = m_emergencyButton; break;
+    case Qt::Key_U: actionButton = m_useButton; break;
+    case Qt::Key_R: actionButton = m_reportButton; break;
+    }
 
+    if (actionButton) {
         if (!event->isAutoRepeat())
-            m_mapButton->click();
+            actionButton->click();
 
         event->accept();
         return;
