@@ -3,7 +3,7 @@
 
 
 
-constexpr int MIN_PLAYERS=4;
+constexpr int MIN_PLAYERS=3;
 constexpr int MAX_PLAYERS=10;
 
 constexpr int MIN_SKIN_ID=1;
