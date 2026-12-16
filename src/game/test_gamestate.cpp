@@ -179,3 +179,109 @@ TEST_CASE("GameState::player(int id) tests", "[gamestate]")
         REQUIRE(result->id() == 1);
     }
 }
+
+TEST_CASE("GameState::respawnPlayers() tests", "[gamestate]")
+{
+    SECTION("Given a state without a map, "
+            "When respawning players, "
+            "Then positions and input directions are unchanged.")
+    {
+        //Arrange
+        GameState state;
+        state.addPlayer(Player(1, QStringLiteral("Milos")));
+        state.player(1)->setPos(QPointF(10, 20));
+        state.player(1)->setInputDir(QPointF(1, 0));
+
+        //Act
+        state.respawnPlayers();
+
+        //Assert
+        REQUIRE(state.player(1)->pos() == QPointF(10, 20));
+        REQUIRE(state.player(1)->inputDir() == QPointF(1, 0));
+    }
+}
+
+TEST_CASE("GameState::addBody(const DeadBody& b) tests", "[gamestate]")
+{
+    SECTION("Given an empty state, "
+            "When adding a body, "
+            "Then the state contains that body.")
+    {
+        //Arrange
+        GameState state;
+
+        //Act
+        state.addBody(DeadBody(1, QPointF(5, 6)));
+
+        //Assert
+        REQUIRE(state.bodies().size() == 1);
+        REQUIRE(state.bodies().first().victimId() == 1);
+        REQUIRE(state.bodies().first().pos() == QPointF(5, 6));
+    }
+
+    SECTION("Given a state with a body, "
+            "When adding another body with the same victim id, "
+            "Then the original body is kept.")
+    {
+        //Arrange
+        GameState state;
+        state.addBody(DeadBody(1, QPointF(5, 6)));
+
+        //Act
+        state.addBody(DeadBody(1, QPointF(50, 60)));
+
+        //Assert
+        REQUIRE(state.bodies().size() == 1);
+        REQUIRE(state.bodies().first().pos() == QPointF(5, 6));
+    }
+
+    SECTION("Given a state with a body, "
+            "When adding a body with a different victim id, "
+            "Then both bodies are kept.")
+    {
+        //Arrange
+        GameState state;
+        state.addBody(DeadBody(1, QPointF(5, 6)));
+
+        //Act
+        state.addBody(DeadBody(2, QPointF(7, 8)));
+
+        //Assert
+        REQUIRE(state.bodies().size() == 2);
+    }
+}
+
+TEST_CASE("GameState::clearBodies() tests", "[gamestate]")
+{
+    SECTION("Given a state with bodies, "
+            "When clearing bodies, "
+            "Then there are no bodies.")
+    {
+        //Arrange
+        GameState state;
+        state.addBody(DeadBody(1, QPointF(5, 6)));
+        state.addBody(DeadBody(2, QPointF(7, 8)));
+
+        //Act
+        state.clearBodies();
+
+        //Assert
+        REQUIRE(state.bodies().isEmpty());
+    }
+
+    SECTION("Given a cleared state, "
+            "When adding a body with a previously used victim id, "
+            "Then the body is added.")
+    {
+        //Arrange
+        GameState state;
+        state.addBody(DeadBody(1, QPointF(5, 6)));
+        state.clearBodies();
+
+        //Act
+        state.addBody(DeadBody(1, QPointF(5, 6)));
+
+        //Assert
+        REQUIRE(state.bodies().size() == 1);
+    }
+}
