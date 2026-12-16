@@ -30,22 +30,7 @@ bool GameMap::load(const QString& backgroundPath, const QString& maskPath)
         return false;
     }
 
-    // Prohodne tačke sa mreže koristimo za privremeni raspored stanica.
-    QVector<QPointF> candidates;
-    for (int y = PlacementStep / 2; y < mask.height(); y += PlacementStep) {
-        for (int x = PlacementStep / 2; x < mask.width(); x += PlacementStep) {
-            const QPointF position(x, y);
-            if (loaded.isWalkable(position, PlacementRadius)) {
-                candidates.append(position);
-            }
-        }
-    }
-
-    // Biramo stanice u ravnomernim razmacima kroz listu prohodnih tačaka.
-    const auto stationCount = std::min<qsizetype>(MaxTaskStations, candidates.size());
-    for (qsizetype i = 0; i < stationCount; ++i) {
-        loaded.m_stations.append(candidates.at(i * candidates.size() / stationCount));
-    }
+   // trebamo da hardcodiramo pozicije taskova
 
     // Deset ravnomerno raspoređenih pozicija oko stola, u smeru kazaljke na satu.
     if (mask.size() == QSize(2880, 1472)) {
@@ -142,7 +127,7 @@ QVector<QPointF> GameMap::spawnPoints() const
 }
 
 // Vraća pozicije stanica na kojima se izvršavaju zadaci.
-QVector<QPointF> GameMap::taskStations() const
+QVector<TaskStation> GameMap::taskStations() const
 {
     return m_stations;
 }
