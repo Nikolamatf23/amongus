@@ -4,6 +4,7 @@
 #include "ui/WireTaskWidget.h"
 #include "ui/ColorButtonTaskWidget.h"
 #include "ui/ConnectDotsTaskWidget.h"
+#include "ui/FuelTaskWidget.h"
 
 
 TaskWidget::TaskWidget(QWidget* parent)
@@ -23,6 +24,8 @@ TaskWidget* TaskWidget::create(const Task& task,QWidget* parent)
             return new ColorButtonTaskWidget(parent);
     case TaskType::ConnectDotsTask:
         return new ConnectDotsTaskWidget(parent);
+    case TaskType::FuelTask:
+        return new FuelTaskWidget(parent);
     }
 
     return nullptr;

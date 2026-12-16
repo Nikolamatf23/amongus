@@ -23,13 +23,14 @@ FuelTaskWidget::FuelTaskWidget(QWidget* parent)
         fillTimer->start();
     });
     connect(fillButton, &QPushButton::released, fillTimer, &QTimer::stop);
-    connect(fillTimer, &QTimer::timeout, this, [fuelLevel, fillButton, fillTimer]() {
+    connect(fillTimer, &QTimer::timeout, this, [this, fuelLevel, fillButton, fillTimer]() {
         const int nextLevel = qMin(fuelLevel->value() + 2, fuelLevel->maximum());
         fuelLevel->setValue(nextLevel);
         if (nextLevel == fuelLevel->maximum()) {
             fillTimer->stop();
             fillButton->setText(tr("Rezervoar pun!"));
             fillButton->setEnabled(false);
+            emit solved();
         }
     });
 }

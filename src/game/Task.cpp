@@ -2,6 +2,7 @@
 #include "game/tasks/WireTask.h"
 #include "game/tasks/ColorButtonTask.h"
 #include "game/tasks/ConnectDotsTask.h"
+#include "game/tasks/FuelTask.h"
 
 Task::Task(int id,
            const QString& name,
@@ -55,6 +56,8 @@ Task* Task::create(TaskType type,
         return new ColorButtonTask(id, name, stationPos);
     case TaskType::ConnectDotsTask:
         return new ConnectDotsTask(id, name, stationPos);
+    case TaskType::FuelTask:
+        return new FuelTask(id, name, stationPos, parent);
     }
 
     return nullptr;
@@ -71,6 +74,8 @@ QString Task::typeToString(TaskType type)
             return QStringLiteral("ColorButtonTask");
     case TaskType::ConnectDotsTask:
         return QStringLiteral("ConnectDotsTask");
+    case TaskType::FuelTask:
+        return QStringLiteral("FuelTask");
     }
 
     return QString();
@@ -90,6 +95,11 @@ bool Task::typeFromString(const QString& text,TaskType& out)
 
     if (text == QLatin1String("ConnectDotsTask")) {
         out = TaskType::ConnectDotsTask;
+        return true;
+    }
+
+    if (text == QLatin1String("FuelTask")) {
+        out = TaskType::FuelTask;
         return true;
     }
 

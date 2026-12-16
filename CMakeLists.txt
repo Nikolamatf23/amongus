@@ -65,6 +65,7 @@ set(PROJECT_SOURCES
     src/game/VotingSession.cpp
     src/game/tasks/WireTask.cpp
     src/game/tasks/ConnectDotsTask.cpp
+    src/game/tasks/FuelTask.cpp
     include/game/ChatMessage.h
     include/game/DeadBody.h
     include/game/GameMap.h
@@ -75,6 +76,7 @@ set(PROJECT_SOURCES
     include/game/tasks/WireTask.h
     include/game/VotingSession.h
     include/game/tasks/ConnectDotsTask.h
+    include/game/tasks/FuelTask.h
         include/network/PlayerNetworkSession.h
 
     ui.qrc
@@ -158,9 +160,11 @@ add_executable(AmongUsTests
     src/game/Player.cpp
     src/game/Task.cpp
     src/game/tasks/WireTask.cpp
+    src/game/tasks/FuelTask.cpp
     include/game/Player.h
     include/game/Task.h
     include/game/tasks/WireTask.h
+    include/game/tasks/FuelTask.h
 )
 
 target_include_directories(AmongUsTests PRIVATE
