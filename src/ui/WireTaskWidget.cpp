@@ -13,7 +13,7 @@ WireTaskWidget::WireTaskWidget(int wireCount,QWidget* parent)
     m_wireCount(static_cast<int>(m_wireColors.size()))
 {
     m_connected=QVector<bool>(m_wireCount,false);
-
+    setFixedSize(420, 340);
     for(int i=0;i<m_wireCount;i++)
         m_order.append(i);
 
