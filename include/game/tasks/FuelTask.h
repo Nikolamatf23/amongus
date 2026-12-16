@@ -5,10 +5,12 @@
 
 class FuelTask : public Task
 {
+    Q_OBJECT
+
 public:
     using Task::Task;
 
     TaskType type() const override;
 };
 
-#endif
+#endif // FUELTASK_H
