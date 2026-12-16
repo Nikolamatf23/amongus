@@ -179,51 +179,58 @@ void GameController::assignTasks()
 {
     GameMap* map = m_state->getMap();
 
-    if (map == nullptr) {
+    if (map == nullptr)
         return;
-    }
 
-    const auto stations = map->taskStations();
+    const auto& stations = map->taskStations();
 
-    if (stations.isEmpty()) {
+    if (stations.isEmpty())
         return;
-    }
 
-    const int stationCount = static_cast<int>(stations.size());
-    const int taskCount = qMin(3, stationCount);
+    const int stationCount =
+        static_cast<int>(stations.size());
+
+    const int taskCount = qMin(4, stationCount);
 
     int nextTaskId = 1;
 
     const auto players = m_state->players();
 
-    for (const auto& copy : players) {
+    for (const auto& copy : players)
+    {
         Player* player = m_state->player(copy.id());
 
-        if (player->isImpostor()) {
+        if (player == nullptr || player->isImpostor())
             continue;
-        }
 
         QSet<int> selectedStations;
 
-        while (selectedStations.size() < taskCount) {
+        while (selectedStations.size() < taskCount)
+        {
+            // Biramo nasumicnu stanicu
             const int index =
                 QRandomGenerator::global()->bounded(stationCount);
 
-            // Ovaj igrac vec ima task na toj stanici.
-            if (selectedStations.contains(index)) {
+            // Ako smo je vec izabrali, biramo ponovo
+            if (selectedStations.contains(index))
                 continue;
-            }
 
             selectedStations.insert(index);
 
-            auto* task = Task::create(
-                TaskType::ColorButtonTask,
+            const TaskStation& station = stations[index];
+
+            // Pravimo task na osnovu podataka stanice
+            Task* task = Task::create(
+                station.type,
                 nextTaskId++,
-                QStringLiteral("Zelena boja"),
-                stations[index]
+                station.name,
+                station.pos
             );
 
-            player->assignTask(task);
+            if (task != nullptr)
+            {
+                player->assignTask(task);
+            }
         }
     }
 }
