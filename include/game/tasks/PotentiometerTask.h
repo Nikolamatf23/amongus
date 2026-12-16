@@ -1,0 +1,8 @@
+//
+// Created by Nikola on 16. 12. 2026..
+//
+
+#ifndef AMONGUS_POTENTIOMETERTASK_H
+#define AMONGUS_POTENTIOMETERTASK_H
+
+#endif //AMONGUS_POTENTIOMETERTASK_H
