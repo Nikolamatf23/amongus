@@ -68,6 +68,8 @@
     
     <qresource prefix="/map">
         <file alias="map.jpg">resources/Mapa/map.jpg</file>
+        <file alias="mapHD.png">resources/Mapa/map.png</file>
+        <file alias="minimap.png">resources/Mapa/minimap.png</file>
         <file alias="mask.jpg">resources/Mapa/mask.jpg</file>
     </qresource>
 
