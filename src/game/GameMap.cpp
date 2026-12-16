@@ -8,8 +8,6 @@ namespace
 {
 // Ove konstante su dostupne samo u ovom .cpp fajlu.
 constexpr double PlacementRadius = 20.0; // Poluprečnik za proveru prostora na početnim pozicijama i stanicama.
-constexpr int PlacementStep = 40;        // Razmak između tačaka koje proveravamo na maski.
-constexpr int MaxTaskStations = 12;      // Najveći broj stanica za zadatke.
 }
 
 // Učitava slike i priprema početne pozicije i stanice za zadatke.
@@ -33,12 +31,38 @@ bool GameMap::load(const QString& backgroundPath, const QString& maskPath)
    // trebamo da hardcodiramo pozicije taskova
     // Stanice za zadatke. Koordinate su privremeni primeri:
     const QVector<TaskStation> stations{
-                {QStringLiteral("Povezi zice 1"), TaskType::WireTask, {420, 300}},
-                {QStringLiteral("Povezi zice 2"), TaskType::WireTask, {900, 1100}},
-                {QStringLiteral("Povezi zice 3"), TaskType::WireTask, {1500, 800}},
-                {QStringLiteral("Povezi zice 4"), TaskType::WireTask, {2000, 400}},
-                {QStringLiteral("Povezi zice 5"), TaskType::WireTask, {2400, 700}},
-            };
+        {
+            QStringLiteral("Povezi zice 1"),
+            TaskType::WireTask,
+            {400, 540}
+        },
+        {
+            QStringLiteral("Podesi potenciometre"),
+            TaskType::PotentiometerTask,
+            {760, 1100}
+        },
+        {
+            QStringLiteral("Spoji tacke"),
+            TaskType::ConnectDotsTask,
+            {1300, 880}
+        },
+        {
+            QStringLiteral("Dugmad u boji"),
+            TaskType::ColorButtonTask,
+            {1680, 540}
+        },
+        {
+            QStringLiteral("Sipaj gorivo"),
+            TaskType::FuelTask,
+            {2220, 1080}
+        },
+        {
+            QStringLiteral("Povezi zice 2"),
+            TaskType::WireTask,
+            {2680, 620}
+        }
+    };
+
     for (const TaskStation& station : stations) {
         if (loaded.isWalkable(station.pos, PlacementRadius)) {
             loaded.m_stations.append(station);
