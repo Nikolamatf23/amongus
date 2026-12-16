@@ -31,6 +31,19 @@ bool GameMap::load(const QString& backgroundPath, const QString& maskPath)
     }
 
    // trebamo da hardcodiramo pozicije taskova
+    // Stanice za zadatke. Koordinate su privremeni primeri:
+    const QVector<TaskStation> stations{
+                {QStringLiteral("Povezi zice 1"), TaskType::WireTask, {420, 300}},
+                {QStringLiteral("Povezi zice 2"), TaskType::WireTask, {900, 1100}},
+                {QStringLiteral("Povezi zice 3"), TaskType::WireTask, {1500, 800}},
+                {QStringLiteral("Povezi zice 4"), TaskType::WireTask, {2000, 400}},
+                {QStringLiteral("Povezi zice 5"), TaskType::WireTask, {2400, 700}},
+            };
+    for (const TaskStation& station : stations) {
+        if (loaded.isWalkable(station.pos, PlacementRadius)) {
+            loaded.m_stations.append(station);
+        }
+    }
 
     // Deset ravnomerno raspoređenih pozicija oko stola, u smeru kazaljke na satu.
     if (mask.size() == QSize(2880, 1472)) {
