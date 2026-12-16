@@ -34,7 +34,7 @@ namespace
 {
 constexpr qreal BODY_SIZE = 28.0;
 constexpr qreal MOVEMENT_EPSILON = 0.1;
-constexpr qreal CAMERA_ZOOM = 1.55;
+constexpr qreal CAMERA_ZOOM = 2.0;
 }
 
 GameScreen::GameScreen(ClientController* controller, QWidget* parent)
@@ -98,17 +98,20 @@ void GameScreen::setupUi()
     m_killButton = new QPushButton(tr("Kill"), this);
     m_reportButton = new QPushButton(tr("Report"), this);
     m_emergencyButton = new QPushButton(tr("Emergency"), this);
+    m_mapButton = new QPushButton(tr("Map (M)"), this);
 
     m_useButton->setFocusPolicy(Qt::NoFocus);
     m_killButton->setFocusPolicy(Qt::NoFocus);
     m_reportButton->setFocusPolicy(Qt::NoFocus);
     m_emergencyButton->setFocusPolicy(Qt::NoFocus);
+    m_mapButton->setFocusPolicy(Qt::NoFocus);
 
     auto* buttonsLayout = new QHBoxLayout;
     buttonsLayout->addWidget(m_useButton);
     buttonsLayout->addWidget(m_killButton);
     buttonsLayout->addWidget(m_reportButton);
     buttonsLayout->addWidget(m_emergencyButton);
+    buttonsLayout->addWidget(m_mapButton);
 
     auto* mainLayout = new QVBoxLayout(this);
     mainLayout->addWidget(m_view);
@@ -122,22 +125,30 @@ void GameScreen::setupUi()
             this, &GameScreen::onReportClicked);
     connect(m_emergencyButton, &QPushButton::clicked,
             this, &GameScreen::onEmergencyClicked);
+    connect(m_mapButton, &QPushButton::clicked,
+        this, &GameScreen::onMapClicked);
 
     updateButtons();
 }
 
 void GameScreen::setupMap()
 {
-    // Ovaj alias mora da postoji u lokalnom resources.qrc.
-    QPixmap mapPixmap(":/map/map.jpg");
+    QPixmap mapPixmap(":/map/mapHD.png");
+    if (mapPixmap.isNull()) {
+        mapPixmap.load(":/map/map.jpg");
+    }
 
     if (mapPixmap.isNull()) {
-        qWarning() << "GameScreen: nije moguce ucitati :/map/background.jpg";
+        qWarning() << "GameScreen: nije moguce ucitati :/map/map.jpg";
         m_scene->setSceneRect(0, 0, 1200, 800);
     } else {
         m_mapItem = m_scene->addPixmap(mapPixmap);
         m_mapItem->setZValue(-100);
-        m_scene->setSceneRect(m_mapItem->boundingRect());
+        m_mapItem->setTransformationMode(Qt::SmoothTransformation);
+
+        // Koordinate sveta ostaju u rezoluciji maske (2880 x 1472).
+        m_mapItem->setScale(2880.0 / mapPixmap.width());
+        m_scene->setSceneRect(m_mapItem->sceneBoundingRect());
     }
 
     if (!m_zoomInitialized) {
@@ -340,11 +351,25 @@ void GameScreen::updateButtons()
         connected && m_controller->canReport());
     m_emergencyButton->setEnabled(
         connected && m_controller->canCallEmergency());
+    m_mapButton->setEnabled(
+    connected &&
+    m_controller->state() &&
+    m_controller->state()->phase() == GamePhase::Playing
+);
 }
 
 void GameScreen::keyPressEvent(QKeyEvent* event)
 {
     const int key = event->key();
+
+    if (event->key() == Qt::Key_M) {
+
+        if (!event->isAutoRepeat())
+            m_mapButton->click();
+
+        event->accept();
+        return;
+    }
 
     if (key == Qt::Key_W || key == Qt::Key_A ||
         key == Qt::Key_S || key == Qt::Key_D ||
@@ -521,4 +546,23 @@ void GameScreen::onEmergencyClicked()
         });
 
     dialog.exec();
+}
+
+void GameScreen::onMapClicked()
+{
+    if (!m_controller ||
+        !m_controller->isConnected() ||
+        !m_controller->state() ||
+        m_controller->state()->phase() != GamePhase::Playing ||
+        !m_controller->state()->player(m_controller->myId())) {
+        return;
+        }
+
+    stopMovement();
+
+    auto* dialog = new MiniMapDialog(m_controller, this);
+
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+
+    dialog->open();
 }

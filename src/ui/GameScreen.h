@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QPointF>
 #include <QSet>
+#include "ui/MiniMapDialog.h"
 
 class ClientController;
 class PlayerItem;
@@ -34,6 +35,7 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
 
 private slots:
+    void onMapClicked();
     void syncState();
 
     void onUseClicked();
@@ -69,6 +71,7 @@ private:
     QPushButton* m_killButton = nullptr;
     QPushButton* m_reportButton = nullptr;
     QPushButton* m_emergencyButton = nullptr;
+    QPushButton* m_mapButton = nullptr;
 
     QSet<int> m_pressedKeys;
     QPointF m_lastSentDirection;
