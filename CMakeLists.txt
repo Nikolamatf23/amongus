@@ -225,9 +225,19 @@ find_package(Catch2 3 REQUIRED)
 add_executable(AmongUsTests
 
         src/game/test_player.cpp
+        src/game/test_gamestate.cpp
 
         include/game/Player.h
         src/game/Player.cpp
+
+        include/game/GameState.h
+        src/game/GameState.cpp
+
+        include/game/GameMap.h
+        src/game/GameMap.cpp
+
+        include/game/DeadBody.h
+        src/game/DeadBody.cpp
 
         ${TASK_SOURCES}
 )
