@@ -123,6 +123,9 @@ set(PROJECT_SOURCES
         src/ui/MiniMapDialog.h
         src/ui/MiniMapDialog.cpp
 
+        src/ui/TaskProgressBar.h
+        src/ui/TaskProgressBar.cpp
+
         src/ui/EmergencyDialog.h
         src/ui/EmergencyDialog.cpp
 
@@ -157,8 +160,6 @@ set(PROJECT_SOURCES
 
         ui.qrc
         resources.qrc
-        src/ui/MiniMapDialog.cpp
-        src/ui/MiniMapDialog.h
 )
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)

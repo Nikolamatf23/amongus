@@ -37,7 +37,11 @@ public:
     void clearBodies();
 
     double taskProgress() const;
+    double globalTaskProgress() const;
+
     Winner checkWinCondition() const;
+
+
 
     GamePhase phase()const;
     void setPhase(GamePhase phase);
@@ -53,6 +57,8 @@ private:
 
     mutable int m_tasksDone=0;
     mutable int m_tasksTotal=0;
+    // Globalni napredak taskova dobijen od servera
+    double m_globalTaskProgress = 0.0;
 };
 
 #endif

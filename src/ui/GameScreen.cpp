@@ -29,6 +29,7 @@
 #include <QtMath>
 #include <QScrollBar>
 #include <QDebug>
+#include "ui/TaskProgressBar.h"
 
 namespace
 {
@@ -93,6 +94,11 @@ void GameScreen::setupUi()
     m_view->setAlignment(Qt::AlignCenter);
     m_view->setTransformationAnchor(QGraphicsView::NoAnchor);
     m_view->setResizeAnchor(QGraphicsView::NoAnchor);
+
+    // Globalni napredak taskova
+    m_taskBar = new TaskProgressBar(m_view);
+    m_taskBar->move(16, 16);
+    m_taskBar->raise();
 
     m_useButton = new QPushButton(tr("Use"), this);
     m_killButton = new QPushButton(tr("Kill"), this);
@@ -167,6 +173,9 @@ void GameScreen::syncState()
 
     syncPlayers();
     syncBodies();
+    m_taskBar->updateProgress(
+            m_controller->state()->globalTaskProgress()
+        );
     updateButtons();
     updateCamera();
 }

@@ -259,8 +259,14 @@ QJsonObject GameState::toJson() const
 void GameState::fromJson(const QJsonObject& obj, bool applyPositions)
 {
     m_phase=static_cast<GamePhase>(obj.value("phase").toInt());
-    m_tasksDone=obj.value("tasksDone").toInt();
-    m_tasksTotal=obj.value("tasksTotal").toInt();
+    // Globalni broj zavrsenih i ukupnih taskova
+    const int done = obj.value("tasksDone").toInt();
+    const int total = obj.value("tasksTotal").toInt();
+
+    // Racunanje globalnog napretka taskova
+    m_globalTaskProgress = total > 0
+        ? static_cast<double>(done) / total
+        : 0.0;
 
     // Svi postojeci taskovi po ID-u. Postojeci se AZURIRAJU, a ne prave
     // ponovo, da bi Task* u otvorenom TaskDialog-u ostao ispravan.
@@ -382,4 +388,9 @@ Winner GameState::checkWinCondition() const
         return Winner::Crewmates;
     }
     return Winner::None;
+}
+
+double GameState::globalTaskProgress() const
+{
+    return m_globalTaskProgress;
 }

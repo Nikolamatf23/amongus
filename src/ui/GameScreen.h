@@ -16,6 +16,7 @@ class QGraphicsEllipseItem;
 class QPushButton;
 class QKeyEvent;
 class QResizeEvent;
+class TaskProgressBar;
 
 class GameScreen : public QWidget
 {
@@ -57,11 +58,13 @@ private:
 
     int cameraTargetPlayerId() const;
 
+
     ClientController* m_controller = nullptr;
 
     QGraphicsScene* m_scene = nullptr;
     QGraphicsView* m_view = nullptr;
     QGraphicsPixmapItem* m_mapItem = nullptr;
+    TaskProgressBar* m_taskBar = nullptr;
 
     QHash<int, PlayerItem*> m_playerItems;
     QHash<int, QGraphicsPixmapItem*> m_bodyItems;
