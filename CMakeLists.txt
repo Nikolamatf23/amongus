@@ -85,6 +85,7 @@ set(PROJECT_SOURCES
         include/ui/ColorButtonTaskWidget.h
         src/ui/ColorButtonTaskWidget.cpp
         src/game/tasks/ColorButtonTask.cpp
+        include/game/TaskStation.h
 )
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)

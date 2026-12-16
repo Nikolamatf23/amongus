@@ -1,6 +1,7 @@
 #ifndef GAME_MAP_H
 #define GAME_MAP_H
 
+#include "game/TaskStation.h"
 #include <QImage>
 #include <QPixmap>
 #include <QPointF>
@@ -17,13 +18,13 @@ public:
     QPixmap background() const;           // Vraća sliku mape za prikaz.
     QSize size() const;                    // Vraća širinu i visinu mape.
     QVector<QPointF> spawnPoints() const;  // Vraća početne pozicije igrača.
-    QVector<QPointF> taskStations() const; // Vraća pozicije stanica za zadatke.
+    QVector<TaskStation> taskStations() const; // Vraća pozicije stanica za zadatke.
 
 private:
     QPixmap m_background;           // Slika mape koju igrač vidi.
     QImage m_mask;                  // Maska prohodnosti. Belo je prohodno, crno je prepreka.
     QVector<QPointF> m_spawnPoints;  // Početne pozicije igrača.
-    QVector<QPointF> m_stations;     // Pozicije stanica za zadatke.
+    QVector<TaskStation> m_stations;     // Pozicije stanica za zadatke.
 };
 
 #endif
