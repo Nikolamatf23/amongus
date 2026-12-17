@@ -224,43 +224,51 @@ if(QT_VERSION_MAJOR EQUAL 6)
 
 endif()
 
-# Catch2 testovi
+# Catch2 testovi (preskaču se ako Catch2 nije instaliran)
 
-find_package(Catch2 3 REQUIRED)
+find_package(Catch2 3 QUIET)
 
-add_executable(AmongUsTests
+if(Catch2_FOUND)
 
-        src/game/test_player.cpp
-        src/game/test_gamestate.cpp
+    add_executable(AmongUsTests
 
-        src/game/Player.h
-        src/game/Player.cpp
+            src/game/test_player.cpp
+            src/game/test_gamestate.cpp
 
-        src/game/GameState.h
-        src/game/GameState.cpp
+            src/game/Player.h
+            src/game/Player.cpp
 
-        src/game/GameMap.h
-        src/game/GameMap.cpp
+            src/game/GameState.h
+            src/game/GameState.cpp
 
-        src/game/DeadBody.h
-        src/game/DeadBody.cpp
+            src/game/GameMap.h
+            src/game/GameMap.cpp
 
-        ${TASK_SOURCES}
-)
+            src/game/DeadBody.h
+            src/game/DeadBody.cpp
 
-target_include_directories(AmongUsTests PRIVATE
-        src
-        src/ui
-)
+            ${TASK_SOURCES}
+    )
 
-target_link_libraries(AmongUsTests PRIVATE
-        Catch2::Catch2WithMain
-        Qt${QT_VERSION_MAJOR}::Widgets
-)
+    target_include_directories(AmongUsTests PRIVATE
+            src
+            src/ui
+    )
 
-enable_testing()
+    target_link_libraries(AmongUsTests PRIVATE
+            Catch2::Catch2WithMain
+            Qt${QT_VERSION_MAJOR}::Widgets
+    )
 
-add_test(
-        NAME AmongUsTests
-        COMMAND AmongUsTests
-)
+    enable_testing()
+
+    add_test(
+            NAME AmongUsTests
+            COMMAND AmongUsTests
+    )
+
+else()
+
+    message(STATUS "Catch2 nije pronađen - AmongUsTests se preskače")
+
+endif()
