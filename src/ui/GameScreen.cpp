@@ -10,6 +10,7 @@
 #include "game/Player.h"
 #include "game/DeadBody.h"
 #include "game/Task.h"
+#include "game/GameMap.h"
 
 #include <QDateTime>
 #include <QGraphicsScene>
@@ -36,6 +37,7 @@ namespace
 constexpr qreal BODY_SIZE = 28.0;
 constexpr qreal MOVEMENT_EPSILON = 0.1;
 constexpr qreal CAMERA_ZOOM = 2.1;
+constexpr qreal VENT_SIZE = 30.0;
 }
 
 GameScreen::GameScreen(ClientController* controller, QWidget* parent)
@@ -44,6 +46,7 @@ GameScreen::GameScreen(ClientController* controller, QWidget* parent)
 {
     setupUi();
     setupMap();
+    setupVents();
 
     if (m_controller != nullptr) {
         connect(m_controller, &ClientController::stateChanged,
@@ -105,12 +108,14 @@ void GameScreen::setupUi()
     m_reportButton = new QPushButton(tr("Report"), this);
     m_emergencyButton = new QPushButton(tr("Emergency"), this);
     m_mapButton = new QPushButton(tr("Map (M)"), this);
+    m_ventButton = new QPushButton(tr("Vent (V)"),this);
 
     m_useButton->setFocusPolicy(Qt::NoFocus);
     m_killButton->setFocusPolicy(Qt::NoFocus);
     m_reportButton->setFocusPolicy(Qt::NoFocus);
     m_emergencyButton->setFocusPolicy(Qt::NoFocus);
     m_mapButton->setFocusPolicy(Qt::NoFocus);
+    m_ventButton->setFocusPolicy(Qt::NoFocus);
 
     auto* buttonsLayout = new QHBoxLayout;
     buttonsLayout->addWidget(m_useButton);
@@ -118,6 +123,7 @@ void GameScreen::setupUi()
     buttonsLayout->addWidget(m_reportButton);
     buttonsLayout->addWidget(m_emergencyButton);
     buttonsLayout->addWidget(m_mapButton);
+    buttonsLayout->addWidget(m_ventButton);
 
     auto* mainLayout = new QVBoxLayout(this);
     mainLayout->addWidget(m_view);
@@ -133,6 +139,8 @@ void GameScreen::setupUi()
             this, &GameScreen::onEmergencyClicked);
     connect(m_mapButton, &QPushButton::clicked,
         this, &GameScreen::onMapClicked);
+    connect(m_ventButton,&QPushButton::clicked,
+            this,&GameScreen::onVentClicked);
 
     updateButtons();
 }
@@ -358,11 +366,30 @@ void GameScreen::updateButtons()
     m_controller->state() &&
     m_controller->state()->phase() == GamePhase::Playing
 );
+
+    m_ventButton->setEnabled(connected && m_controller->canVent());
+
+    const Player* me =
+        connected && m_controller->state()
+            ? m_controller->state()->player(m_controller->myId())
+            : nullptr;
+
+    m_ventButton->setVisible(me != nullptr && me->isImpostor());
 }
 
 void GameScreen::keyPressEvent(QKeyEvent* event)
 {
+
+
     const int key = event->key();
+
+    if (key == Qt::Key_P) {
+        if (const Player* me = m_controller->state()->player(m_controller->myId())) {
+            qDebug() << "pozicija:" << me->pos();
+        }
+        event->accept();
+        return;
+    }
 
     QPushButton* actionButton = nullptr;
     switch (key) {
@@ -371,6 +398,7 @@ void GameScreen::keyPressEvent(QKeyEvent* event)
     case Qt::Key_E: actionButton = m_emergencyButton; break;
     case Qt::Key_U: actionButton = m_useButton; break;
     case Qt::Key_R: actionButton = m_reportButton; break;
+    case Qt::Key_V: actionButton = m_ventButton; break;
     }
 
     if (actionButton) {
@@ -481,6 +509,25 @@ void GameScreen::updateMovement()
     m_hasSentDirection = true;
 }
 
+void GameScreen::setupVents()
+{
+    const QPixmap ventPixmap(":/map/vent.png");
+    if (ventPixmap.isNull()) {
+        qWarning() << "GameScreen: nije moguce ucitati :/map/vent.png";
+        return;
+    }
+
+    const QPixmap scaled = ventPixmap.scaled(
+        VENT_SIZE, VENT_SIZE, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+
+    for (const QPointF& pos : GameMap::VENT_POSITIONS) {
+        QGraphicsPixmapItem* item = m_scene->addPixmap(scaled);
+        item->setOffset(-scaled.width() / 2.0, -scaled.height() / 2.0);
+        item->setPos(pos);
+        item->setZValue(1);
+    }
+}
+
 void GameScreen::stopMovement()
 {
     m_pressedKeys.clear();
@@ -577,4 +624,12 @@ void GameScreen::onMapClicked()
     dialog->setAttribute(Qt::WA_DeleteOnClose);
 
     dialog->open();
+}
+
+
+void GameScreen::onVentClicked()
+{
+    if (m_controller != nullptr && m_controller->canVent()) {
+        m_controller->requestVent();
+    }
 }

@@ -43,10 +43,12 @@ private slots:
     void onKillClicked();
     void onReportClicked();
     void onEmergencyClicked();
+    void onVentClicked();
 
 private:
     void setupUi();
     void setupMap();
+    void setupVents();
 
     void syncPlayers();
     void syncBodies();
@@ -75,6 +77,7 @@ private:
     QPushButton* m_reportButton = nullptr;
     QPushButton* m_emergencyButton = nullptr;
     QPushButton* m_mapButton = nullptr;
+    QPushButton* m_ventButton = nullptr;
 
     QSet<int> m_pressedKeys;
     QPointF m_lastSentDirection;

@@ -711,7 +711,7 @@ void GameController::handleVent(int playerId,const Message& msg)
     if(fromIndex<0)
         return;
 
-    int toIndex=QRandomGenerator::global()->bounded(static_cast<int>(GameMap::VENT_POSITIONS.length()));
+    int toIndex=QRandomGenerator::global()->bounded(static_cast<int>(GameMap::VENT_POSITIONS.length())-1);
     if(toIndex>=fromIndex)
         ++toIndex;
 
