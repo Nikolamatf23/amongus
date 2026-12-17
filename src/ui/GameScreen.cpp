@@ -148,7 +148,7 @@ void GameScreen::setupMap()
         QImageReader::setAllocationLimit(260);
     }
 #endif
-    QPixmap mapPixmap(":/map/mapHD.png");
+    QPixmap mapPixmap(":/map/map.jpg");
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     if (adjustLimit) {
         QImageReader::setAllocationLimit(oldLimit);
