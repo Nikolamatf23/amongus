@@ -91,6 +91,9 @@ set(PROJECT_SOURCES
         src/ui/PotentiometerTaskWidget.h
         src/ui/PotentiometerTaskWidget.cpp
 
+        src/ui/HandleTaskWidget.h
+        src/ui/HandleTaskWidget.cpp
+
         # UI
 
         src/ui/mainwindow.h
