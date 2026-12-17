@@ -48,6 +48,8 @@ private:
 
     static constexpr double EMERGENCY_RANGE    = 70.0;  // px
 
+    static constexpr double VENT_RANGE = 60.0;
+
 
     void handleChooseSkin(int playerId, const Message& msg);
     void handleJoin(int playerId, const Message& msg);
@@ -60,6 +62,9 @@ private:
     void handleEmergency(int playerId, const Message& msg);
     bool canCallEmergency(int playerId);
     void handleStartGame(int playerId, const Message& msg);
+    void handleVent(int playerId,const Message& msg);
+
+    int nearestVent(const QPointF& pos) const;
 
     void assignRoles();
     void assignTasks();

@@ -173,3 +173,4 @@ QVector<TaskStation> GameMap::taskStations() const
 {
     return m_stations;
 }
+

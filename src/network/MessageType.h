@@ -22,6 +22,7 @@ enum class MessageType
     PositionSnapshot,
     EmergencyMeeting,
     ChooseSkin,
+    Vent,
     Invalid
 };
 

@@ -255,6 +255,9 @@ void GameController::onMessage(int playerId, const Message& msg)
     case MessageType::TaskCompleted:
         handleTaskCompleted(playerId, msg);
         break;
+    case MessageType::Vent:
+        handleVent(playerId,msg);
+        break;
     case MessageType::Vote:
         handleVote(playerId, msg);
         break;
@@ -690,6 +693,34 @@ void GameController::handleEmergency(int playerId, const Message& msg)
     startMeeting(playerId, -1);
 }
 
+void GameController::handleVent(int playerId,const Message& msg)
+{
+    Q_UNUSED(msg); // msg ostavljen zbog doslednosti
+
+    if(m_state->phase()!=GamePhase::Playing)
+        return;
+
+
+    Player* player=m_state->player(playerId);
+
+    if(!player || !player->isImpostor() || !player->isAlive())
+        return;
+
+    const int fromIndex=nearestVent(player->pos());
+
+    if(fromIndex<0)
+        return;
+
+    int toIndex=QRandomGenerator::global()->bounded(static_cast<int>(GameMap::VENT_POSITIONS.length()));
+    if(toIndex>=fromIndex)
+        ++toIndex;
+
+    player->setPos(GameMap::VENT_POSITIONS[toIndex]);
+
+    sendPositions();
+    sendSnapshot();
+}
+
 void GameController::startMeeting(int callerId, int bodyId)
 {
     if (m_state->phase() != GamePhase::Playing ||
@@ -958,6 +989,9 @@ void GameController::sendSnapshot()
         content["killTargetId"] = killTargetId;
         content["nearTaskId"] = nearTaskId;
         content["canEmergency"] = canCallEmergency(receiver.id());
+        content["nearVent"] =
+            isPlaying && receiver.isAlive() && receiver.isImpostor() &&
+            nearestVent(receiver.pos()) >= 0;
 
         m_server->sendTo(
             receiver.id(),
@@ -1063,3 +1097,32 @@ void GameController::sendPhaseChanged()
         Message(MessageType::PhaseChanged, content)
     );
 }
+
+
+int GameController::nearestVent(const QPointF& pos) const
+{
+    int bestIndex=-1;
+    double bestDistance=VENT_RANGE;
+
+    int num_of_vents=GameMap::VENT_POSITIONS.length();
+
+    for(int i=0;i<num_of_vents;i++){
+        const double dist=QLineF(pos,GameMap::VENT_POSITIONS[i]).length();
+
+        if(dist<=bestDistance){
+            bestDistance=dist;
+            bestIndex=i;
+        }
+    }
+
+    return bestIndex;
+
+}
+
+
+
+
+
+
+
+

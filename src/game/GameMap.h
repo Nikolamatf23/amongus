@@ -20,6 +20,12 @@ public:
     QVector<QPointF> spawnPoints() const;  // Vraća početne pozicije igrača.
     QVector<TaskStation> taskStations() const; // Vraća pozicije stanica za zadatke.
 
+    inline static const QVector<QPointF> VENT_POSITIONS{
+        {670, 430}, {400, 680}, {610, 1120}, {880, 610},
+        {1120, 600}, {1180, 1010}, {1900, 360}, {1520, 1210},
+        {1850, 940}, {2270, 260}, {2100, 610}, {2740, 680},
+        {2280, 1160}, {1860, 1280}
+    };
 private:
     QPixmap m_background;           // Slika mape koju igrač vidi.
     QImage m_mask;                  // Maska prohodnosti. Belo je prohodno, crno je prepreka.
