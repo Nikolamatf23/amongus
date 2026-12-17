@@ -23,7 +23,6 @@
 #include <QKeyEvent>
 #include <QResizeEvent>
 #include <QPixmap>
-#include <QImageReader>
 #include <QPainter>
 #include <QPen>
 #include <QBrush>
@@ -36,7 +35,7 @@ namespace
 {
 constexpr qreal BODY_SIZE = 28.0;
 constexpr qreal MOVEMENT_EPSILON = 0.1;
-constexpr qreal CAMERA_ZOOM = 2.0;
+constexpr qreal CAMERA_ZOOM = 2.1;
 }
 
 GameScreen::GameScreen(ClientController* controller, QWidget* parent)
@@ -140,23 +139,7 @@ void GameScreen::setupUi()
 
 void GameScreen::setupMap()
 {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    // Ugradjena 11K mapa zahteva oko 259 MiB pri dekodiranju.
-    const int oldLimit = QImageReader::allocationLimit();
-    const bool adjustLimit = oldLimit > 0 && oldLimit < 260;
-    if (adjustLimit) {
-        QImageReader::setAllocationLimit(260);
-    }
-#endif
-    QPixmap mapPixmap(":/map/map.jpg");
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    if (adjustLimit) {
-        QImageReader::setAllocationLimit(oldLimit);
-    }
-#endif
-    if (mapPixmap.isNull()) {
-        mapPixmap.load(":/map/map.jpg");
-    }
+    const QPixmap mapPixmap(":/map/map.jpg");
 
     if (mapPixmap.isNull()) {
         qWarning() << "GameScreen: nije moguce ucitati :/map/map.jpg";
@@ -164,11 +147,7 @@ void GameScreen::setupMap()
     } else {
         m_mapItem = m_scene->addPixmap(mapPixmap);
         m_mapItem->setZValue(-100);
-        m_mapItem->setTransformationMode(Qt::SmoothTransformation);
-
-        // Koordinate sveta ostaju u rezoluciji maske (2880 x 1472).
-        m_mapItem->setScale(2880.0 / mapPixmap.width());
-        m_scene->setSceneRect(m_mapItem->sceneBoundingRect());
+        m_scene->setSceneRect(m_mapItem->boundingRect());
     }
 
     if (!m_zoomInitialized) {
