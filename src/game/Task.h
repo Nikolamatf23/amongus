@@ -12,7 +12,8 @@ enum class TaskType
     ColorButtonTask,
     ConnectDotsTask,
     FuelTask,
-    PotentiometerTask
+    PotentiometerTask,
+    HandleTask
 };
 
 class Task : public QObject
