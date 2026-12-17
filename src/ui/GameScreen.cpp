@@ -23,6 +23,7 @@
 #include <QKeyEvent>
 #include <QResizeEvent>
 #include <QPixmap>
+#include <QImageReader>
 #include <QPainter>
 #include <QPen>
 #include <QBrush>
@@ -139,7 +140,20 @@ void GameScreen::setupUi()
 
 void GameScreen::setupMap()
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    // Ugradjena 11K mapa zahteva oko 259 MiB pri dekodiranju.
+    const int oldLimit = QImageReader::allocationLimit();
+    const bool adjustLimit = oldLimit > 0 && oldLimit < 260;
+    if (adjustLimit) {
+        QImageReader::setAllocationLimit(260);
+    }
+#endif
     QPixmap mapPixmap(":/map/mapHD.png");
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    if (adjustLimit) {
+        QImageReader::setAllocationLimit(oldLimit);
+    }
+#endif
     if (mapPixmap.isNull()) {
         mapPixmap.load(":/map/map.jpg");
     }
