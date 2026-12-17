@@ -104,6 +104,21 @@ void ClientController::sendChat(const QString& text)
     sendMessage(MessageType::ChatMessage, {{"text", t}});
 }
 
+
+void ClientController::requestVent()
+{
+    if(!m_nearvent){
+        return;
+    }
+
+    sendMessage(MessageType::Vent);
+    m_nearvent=false;
+}
+
+bool ClientController::canVent() const
+{
+    return m_nearvent;
+}
 void ClientController::sendMessage(MessageType type, const QJsonObject& content)
 {
     m_client->send(Message(type, content));
@@ -166,6 +181,7 @@ void ClientController::onMessage(const Message& msg)
             m_nearTaskId   = content.value("nearTaskId").toInt(-1);
             m_killTargetId = content.value("killTargetId").toInt(-1);
             m_canEmergency = content.value("canEmergency").toBool(false);
+            m_nearvent = content.value("nearVent").toBool(false);
             emit stateChanged();
             break;
 

@@ -50,6 +50,9 @@ public:
     bool canCallEmergency() const;
     int  phaseSeconds() const;
 
+    void requestVent();
+    bool canVent() const;
+
 signals:
     void lobbyChanged();
     void stateChanged();
@@ -78,6 +81,7 @@ private:
     int  m_nearBodyId = -1;
     int  m_killTargetId = -1;
     bool m_canEmergency = false;
+    bool m_nearvent = false;
     int  m_phaseSeconds = 0;
 };
 
