@@ -521,6 +521,7 @@ void GameScreen::onUseClicked()
         return;
     }
 
+    stopMovement();
     TaskDialog dialog(task, m_controller, this);
     dialog.exec();
 }
@@ -546,6 +547,7 @@ void GameScreen::onEmergencyClicked()
         return;
     }
 
+    stopMovement();
     EmergencyDialog dialog(this);
 
     connect(&dialog, &EmergencyDialog::meetingRequested,
