@@ -37,7 +37,6 @@ namespace
 constexpr qreal BODY_SIZE = 28.0;
 constexpr qreal MOVEMENT_EPSILON = 0.1;
 constexpr qreal CAMERA_ZOOM = 2.1;
-constexpr qreal VENT_SIZE = 30.0;
 }
 
 GameScreen::GameScreen(ClientController* controller, QWidget* parent)
@@ -46,7 +45,6 @@ GameScreen::GameScreen(ClientController* controller, QWidget* parent)
 {
     setupUi();
     setupMap();
-    setupVents();
 
     if (m_controller != nullptr) {
         connect(m_controller, &ClientController::stateChanged,
@@ -509,24 +507,6 @@ void GameScreen::updateMovement()
     m_hasSentDirection = true;
 }
 
-void GameScreen::setupVents()
-{
-    const QPixmap ventPixmap(":/map/vent.png");
-    if (ventPixmap.isNull()) {
-        qWarning() << "GameScreen: nije moguce ucitati :/map/vent.png";
-        return;
-    }
-
-    const QPixmap scaled = ventPixmap.scaled(
-        VENT_SIZE, VENT_SIZE, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-
-    for (const QPointF& pos : GameMap::VENT_POSITIONS) {
-        QGraphicsPixmapItem* item = m_scene->addPixmap(scaled);
-        item->setOffset(-scaled.width() / 2.0, -scaled.height() / 2.0);
-        item->setPos(pos);
-        item->setZValue(1);
-    }
-}
 
 void GameScreen::stopMovement()
 {

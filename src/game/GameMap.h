@@ -21,10 +21,10 @@ public:
     QVector<TaskStation> taskStations() const; // Vraća pozicije stanica za zadatke.
 
     inline static const QVector<QPointF> VENT_POSITIONS{
-        {1779, 120}, {2283, 404}, {2745, 673}, {2277, 1147},
-        {1860, 1267}, {1576, 1336}, {1849, 799}, {1210, 1076},
-        {636, 1146}, {393, 678}, {869, 780}, {607, 462},
-        {1122, 589}
+        {1962, 414}, {2684, 755}, {2684, 568}, {2267, 759},
+        {2285, 1194}, {1846, 948}, {2090, 783}, {1095, 841},
+        {766, 1146}, {931, 785}, {423, 790}, {360, 564},
+        {761, 260}, {1057, 636}
     };
 private:
     QPixmap m_background;           // Slika mape koju igrač vidi.
