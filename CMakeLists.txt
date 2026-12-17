@@ -37,6 +37,9 @@ set(TASK_SOURCES
 
         src/game/tasks/PotentiometerTask.h
         src/game/tasks/PotentiometerTask.cpp
+
+        src/game/tasks/HandleTask.h
+        src/game/tasks/HandleTask.cpp
 )
 
 set(PROJECT_SOURCES

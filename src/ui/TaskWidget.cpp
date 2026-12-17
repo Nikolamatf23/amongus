@@ -9,6 +9,7 @@
 #include "ui/ConnectDotsTaskWidget.h"
 #include "ui/FuelTaskWidget.h"
 #include "ui/PotentiometerTaskWidget.h"
+#include "ui/HandleTaskWidget.h"
 
 TaskWidget::TaskWidget(QWidget* parent)
     : QWidget(parent)
@@ -42,6 +43,9 @@ TaskWidget* TaskWidget::create(
             PotentiometerTask::DIAL_COUNT,
             parent
         );
+
+    case TaskType::HandleTask:
+        return new HandleTaskWidget(parent);
     }
 
     return nullptr;

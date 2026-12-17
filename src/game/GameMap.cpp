@@ -60,6 +60,11 @@ bool GameMap::load(const QString& backgroundPath, const QString& maskPath)
             QStringLiteral("Povezi zice 2"),
             TaskType::WireTask,
             {2680, 620}
+        },
+        {
+            QStringLiteral("Spusti rucicu"),
+            TaskType::HandleTask,
+            {870, 730}
         }
     };
 
