@@ -422,23 +422,40 @@ void GameController::tick()
         player->tickCooldown(dt);
 
 
-        const QPointF nextPosition =
-            player->pos() +
-            player->inputDir() * MOVE_SPEED * dt;
+        const QPointF delta = player->inputDir() * MOVE_SPEED * dt;
+        const QPointF current = player->pos();
 
-        bool canMove;
-        if (player->isAlive()) {
-            canMove = map->isWalkable(nextPosition, playerRadius);
-        } else {
+        // Proverava da li igrac (ziv ili duh) moze na datu poziciju.
+        auto canStandAt = [&](const QPointF& p) {
+            if (player->isAlive()) {
+                return map->isWalkable(p, playerRadius);
+            }
             // Duh: zidovi ne smetaju, ali ostaje unutar mape.
-            canMove = nextPosition.x() >= playerRadius &&
-                      nextPosition.y() >= playerRadius &&
-                      nextPosition.x() <= mapSize.width()  - playerRadius &&
-                      nextPosition.y() <= mapSize.height() - playerRadius;
+            return p.x() >= playerRadius &&
+                   p.y() >= playerRadius &&
+                   p.x() <= mapSize.width()  - playerRadius &&
+                   p.y() <= mapSize.height() - playerRadius;
+        };
+
+        QPointF newPos = current;
+
+        const QPointF full = current + delta;
+        if (canStandAt(full)) {
+            newPos = full;
+        } else {
+            const QPointF tryX(current.x() + delta.x(), current.y());
+            if (delta.x() != 0.0 && canStandAt(tryX)) {
+                newPos = tryX;
+            }
+
+            const QPointF tryY(newPos.x(), current.y() + delta.y());
+            if (delta.y() != 0.0 && canStandAt(tryY)) {
+                newPos = tryY;
+            }
         }
 
-        if (canMove) {
-            player->setPos(nextPosition);
+        if (newPos != current) {
+            player->setPos(newPos);
         }
 
     }
