@@ -30,6 +30,8 @@ public:
     void setAlive(bool alive);
     void setMoving(bool moving);
     void setDirection(const QPointF& direction);
+    void setImpostor(bool impostor);
+    void setViewerIsImpostor(bool impostor);
 
     int skinId() const;
     bool isAlive() const;
@@ -52,6 +54,8 @@ private:
     bool m_alive = true;
     bool m_moving = false;
     bool m_facingRight = true;
+    bool m_isImpostor = false;
+    bool m_viewerIsImpostor = false;
 
     int m_frameIndex = 0;
 

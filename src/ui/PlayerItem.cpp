@@ -65,7 +65,9 @@ void PlayerItem::paint(QPainter* painter,
     painter->restore();
 
     // Ime se ne preslikava kada se igrač okrene ulevo.
-    painter->setPen(Qt::white);
+    painter->setPen(
+        m_isImpostor && m_viewerIsImpostor ? Qt::red : Qt::white
+    );
 
     painter->drawText(
         QRectF(-65, -48, 130, 18),
@@ -81,6 +83,26 @@ void PlayerItem::setName(const QString& name)
     }
 
     m_name = name;
+    update();
+}
+
+void PlayerItem::setImpostor(bool impostor)
+{
+    if (m_isImpostor == impostor) {
+        return;
+    }
+
+    m_isImpostor = impostor;
+    update();
+}
+
+void PlayerItem::setViewerIsImpostor(bool impostor)
+{
+    if (m_viewerIsImpostor == impostor) {
+        return;
+    }
+
+    m_viewerIsImpostor = impostor;
     update();
 }
 

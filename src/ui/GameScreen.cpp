@@ -251,6 +251,7 @@ void GameScreen::syncPlayers()
     const QList<Player> players = state->players();
 
     const Player* me = state->player(cameraTargetPlayerId());
+    const bool iAmImpostor = (me != nullptr && me->isImpostor());
     const bool iAmGhost = (me != nullptr && !me->isAlive());
 
     QSet<int> currentPlayerIds;
@@ -269,6 +270,8 @@ void GameScreen::syncPlayers()
         }
 
         item->setName(player.name());
+        item->setImpostor(player.isImpostor());
+        item->setViewerIsImpostor(iAmImpostor);
         item->setSkinId(player.skinId());
         item->setAlive(player.isAlive());
 
