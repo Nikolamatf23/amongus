@@ -711,11 +711,13 @@ void GameController::handleVent(int playerId,const Message& msg)
     if(fromIndex<0)
         return;
 
-    int toIndex=QRandomGenerator::global()->bounded(static_cast<int>(GameMap::VENT_POSITIONS.length())-1);
-    if(toIndex>=fromIndex)
-        ++toIndex;
+    Message incoming=msg;
+    const int roomIndex=incoming.get_messageContent().value("room").toInt(-1);
 
-    player->setPos(GameMap::VENT_POSITIONS[toIndex]);
+    if(roomIndex<0 || roomIndex>=GameMap::VENT_ROOMS.size())
+        return;
+
+    player->setPos(GameMap::VENT_POSITIONS[GameMap::VENT_ROOMS[roomIndex].ventIndex]);
 
     sendPositions();
     sendSnapshot();

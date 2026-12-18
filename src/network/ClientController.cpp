@@ -105,13 +105,13 @@ void ClientController::sendChat(const QString& text)
 }
 
 
-void ClientController::requestVent()
+void ClientController::requestVent(int roomIndex)
 {
     if(!m_nearVent){
         return;
     }
 
-    sendMessage(MessageType::Vent);
+    sendMessage(MessageType::Vent,{{"room",roomIndex}});
     m_nearVent=false;
 }
 

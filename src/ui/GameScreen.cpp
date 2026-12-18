@@ -11,6 +11,7 @@
 #include "game/DeadBody.h"
 #include "game/Task.h"
 #include "game/GameMap.h"
+#include "ui/VentMapDialog.h"
 
 #include <QDateTime>
 #include <QGraphicsScene>
@@ -729,7 +730,13 @@ void GameScreen::onMapClicked()
 
 void GameScreen::onVentClicked()
 {
-    if (m_controller != nullptr && m_controller->canVent()) {
-        m_controller->requestVent();
+    if (m_controller == nullptr || !m_controller->canVent()) {
+        return;
     }
+
+    stopMovement();
+
+    auto* dialog = new VentMapDialog(m_controller, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->open();
 }

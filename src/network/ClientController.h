@@ -50,7 +50,7 @@ public:
     bool canCallEmergency() const;
     int  phaseSeconds() const;
 
-    void requestVent();
+    void requestVent(int roomIndex);
     bool canVent() const;
 
 signals:

@@ -176,6 +176,8 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     qt_add_executable(AmongUs
             MANUAL_FINALIZATION
             ${PROJECT_SOURCES}
+            src/ui/VentMapDialog.h
+            src/ui/VentMapDialog.cpp
     )
 
 elseif(ANDROID)
