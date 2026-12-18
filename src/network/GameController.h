@@ -37,7 +37,7 @@ private:
     double m_emergencyCooldown;
 
     //constexpr znači da vrednost mora biti poznata kada se program bude kompajlirao
-    static constexpr double TASK_RANGE         = 70.0;  // px
+    static constexpr double TASK_RANGE         = 35.0;  // px
     static constexpr double KILL_RANGE         = 65.0;  // px
 
     static constexpr double REPORT_RANGE = 70.0;  // px
