@@ -30,6 +30,11 @@
 #include <QtMath>
 #include <QScrollBar>
 #include <QDebug>
+#include <QPixmap>
+#include <QIcon>
+#include <QSize>
+#include <QRect>
+#include <QStackedLayout>
 #include "ui/TaskProgressBar.h"
 
 namespace
@@ -37,6 +42,52 @@ namespace
 constexpr qreal BODY_SIZE = 28.0;
 constexpr qreal MOVEMENT_EPSILON = 0.1;
 constexpr qreal CAMERA_ZOOM = 2.1;
+
+QPixmap createButtonPixmap(
+    const QString& resource,
+    int x,
+    int y,
+    int width,
+    int height)
+{
+    QPixmap spriteSheet(resource);
+    return spriteSheet.copy(x, y, width, height);
+}
+
+void setButtonSprite(
+    QPushButton* button,
+    const QString& resource,
+    const QRect& availableRect,
+    const QRect& unavailableRect)
+{
+    const QRect& sourceRect = button->isEnabled()
+        ? availableRect
+        : unavailableRect;
+
+    const QPixmap pixmap = createButtonPixmap(
+        resource,
+        sourceRect.x(),
+        sourceRect.y(),
+        sourceRect.width(),
+        sourceRect.height());
+
+    QIcon icon;
+    icon.addPixmap(pixmap, QIcon::Normal);
+    icon.addPixmap(pixmap, QIcon::Disabled);
+
+    button->setText(QString());
+    button->setIcon(icon);
+    button->setIconSize(sourceRect.size());
+    button->setFixedSize(sourceRect.size());
+
+    button->setStyleSheet(
+        "QPushButton {"
+        " border: none;"
+        " padding: 0px;"
+        " background: transparent;"
+        "}"
+    );
+}
 }
 
 GameScreen::GameScreen(ClientController* controller, QWidget* parent)
@@ -101,12 +152,14 @@ void GameScreen::setupUi()
     m_taskBar->move(16, 16);
     m_taskBar->raise();
 
-    m_useButton = new QPushButton(tr("Use"), this);
-    m_killButton = new QPushButton(tr("Kill"), this);
-    m_reportButton = new QPushButton(tr("Report"), this);
-    m_emergencyButton = new QPushButton(tr("Emergency"), this);
-    m_mapButton = new QPushButton(tr("Map (M)"), this);
-    m_ventButton = new QPushButton(tr("Vent (V)"),this);
+    auto* buttonsOverlay = new QWidget(this);
+
+    m_useButton = new QPushButton(tr("Use"), buttonsOverlay);
+    m_killButton = new QPushButton(tr("Kill"), buttonsOverlay);
+    m_reportButton = new QPushButton(tr("Report"), buttonsOverlay);
+    m_emergencyButton = new QPushButton(tr("Emergency"), buttonsOverlay);
+    m_mapButton = new QPushButton(tr("Map (M)"), buttonsOverlay);
+    m_ventButton = new QPushButton(tr("Vent (V)"), buttonsOverlay);
 
     m_useButton->setFocusPolicy(Qt::NoFocus);
     m_killButton->setFocusPolicy(Qt::NoFocus);
@@ -116,6 +169,8 @@ void GameScreen::setupUi()
     m_ventButton->setFocusPolicy(Qt::NoFocus);
 
     auto* buttonsLayout = new QHBoxLayout;
+    buttonsLayout->setAlignment(Qt::AlignCenter);
+    buttonsLayout->setSpacing(12);
     buttonsLayout->addWidget(m_useButton);
     buttonsLayout->addWidget(m_killButton);
     buttonsLayout->addWidget(m_reportButton);
@@ -123,9 +178,20 @@ void GameScreen::setupUi()
     buttonsLayout->addWidget(m_mapButton);
     buttonsLayout->addWidget(m_ventButton);
 
-    auto* mainLayout = new QVBoxLayout(this);
-    mainLayout->addWidget(m_view);
-    mainLayout->addLayout(buttonsLayout);
+    auto* stackedLayout = new QStackedLayout(this);
+    stackedLayout->setStackingMode(QStackedLayout::StackAll);
+
+    stackedLayout->addWidget(m_view);
+    stackedLayout->addWidget(buttonsOverlay);
+    stackedLayout->setCurrentWidget(buttonsOverlay);
+
+    auto* overlayLayout = new QVBoxLayout(buttonsOverlay);
+    overlayLayout->setContentsMargins(0, 0, 0, 20);
+
+    overlayLayout->addStretch();
+    overlayLayout->addLayout(buttonsLayout);
+
+    buttonsOverlay->setAttribute(Qt::WA_TranslucentBackground);
 
     connect(m_useButton, &QPushButton::clicked,
             this, &GameScreen::onUseClicked);
@@ -373,6 +439,57 @@ void GameScreen::updateButtons()
             : nullptr;
 
     m_ventButton->setVisible(me != nullptr && me->isImpostor());
+
+    const bool isImpostor = me != nullptr && me->isImpostor();
+
+    const QString resource = isImpostor
+        ? ":/ui/impostor_buttons.png"
+        : ":/ui/crewmate_buttons.png";
+
+    if (!isImpostor) {
+        setButtonSprite(m_useButton, resource,
+            QRect(159, 235, 179, 80),
+            QRect(159, 348, 179, 81));
+
+        setButtonSprite(m_reportButton, resource,
+            QRect(362, 235, 179, 80),
+            QRect(361, 348, 180, 81));
+
+        setButtonSprite(m_emergencyButton, resource,
+            QRect(565, 235, 227, 80),
+            QRect(565, 348, 227, 81));
+
+        setButtonSprite(m_mapButton, resource,
+            QRect(814, 235, 181, 80),
+            QRect(814, 348, 181, 81));
+    }
+    else {
+        setButtonSprite(m_useButton, resource,
+            QRect(142, 250, 109, 58),
+            QRect(142, 327, 109, 57));
+
+        setButtonSprite(m_killButton, resource,
+            QRect(267, 250, 112, 58),
+            QRect(267, 327, 112, 57));
+
+        setButtonSprite(m_reportButton, resource,
+            QRect(396, 250, 143, 58),
+            QRect(396, 327, 143, 57));
+
+        setButtonSprite(m_emergencyButton, resource,
+            QRect(556, 250, 180, 58),
+            QRect(556, 327, 179, 57));
+
+        setButtonSprite(m_mapButton, resource,
+            QRect(752, 250, 115, 58),
+            QRect(752, 327, 115, 57));
+
+        setButtonSprite(m_ventButton, resource,
+            QRect(884, 250, 122, 58),
+            QRect(884, 327, 122, 57));
+    }
+
+    m_killButton->setVisible(isImpostor);
 }
 
 void GameScreen::keyPressEvent(QKeyEvent* event)
