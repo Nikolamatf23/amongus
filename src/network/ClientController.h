@@ -56,6 +56,7 @@ public:
 signals:
     void lobbyChanged();
     void stateChanged();
+    void roleReceived(Role role);
     void phaseChanged(GamePhase ph);
     void chatReceived(const ChatMessage& msg);
     void voteResult(int ejectedId, bool wasImpostor);

@@ -56,4 +56,7 @@
         <file alias="mask.jpg">resources/Mapa/mask.jpg</file>
         <file alias="vent.png">resources/Mapa/vent.png</file>
     </qresource>
+        <qresource prefix="/ui">
+        <file alias="spaceship_background.jpg">resources/ui/spaceship_background.jpg</file>
+    </qresource>
 </RCC>

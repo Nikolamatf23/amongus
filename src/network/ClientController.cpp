@@ -174,9 +174,15 @@ void ClientController::onMessage(const Message& msg)
         emit phaseChanged(ph);
         break;
     }
-        case MessageType::StateSnapshot:
+        case MessageType::StateSnapshot: {
             // Pozicije vodi udp pa zato applyPosition = false da ne bi i tcp updateovo poziciju igraca.
             m_state->fromJson(content, false);
+
+            const Player* me = m_state->player(m_myId);
+            if (me != nullptr && m_state->phase() == GamePhase::Playing) {
+                emit roleReceived(me->role());
+            }
+
             m_nearBodyId   = content.value("nearBodyId").toInt(-1);
             m_nearTaskId   = content.value("nearTaskId").toInt(-1);
             m_killTargetId = content.value("killTargetId").toInt(-1);
@@ -184,6 +190,7 @@ void ClientController::onMessage(const Message& msg)
             m_nearVent = content.value("nearVent").toBool(false);
             emit stateChanged();
             break;
+        }
 
         case MessageType::PositionSnapshot:
             // UDP: menja samo pozicije

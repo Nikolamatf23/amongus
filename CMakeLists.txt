@@ -99,6 +99,9 @@ set(PROJECT_SOURCES
 
         # UI
 
+        src/ui/RoleRevealScreen.h
+        src/ui/RoleRevealScreen.cpp
+
         src/ui/mainwindow.h
         src/ui/mainwindow.cpp
 

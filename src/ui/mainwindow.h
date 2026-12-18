@@ -33,6 +33,7 @@ class GameScreen;
 class VotingScreen;
 class GameOverScreen;
 class InstructionsScreen;
+class RoleRevealScreen;
 
 class Client;
 class ClientController;
@@ -77,6 +78,8 @@ private:
     VotingScreen*   m_voting;
     GameOverScreen* m_over;
     InstructionsScreen* m_instructions;
+    RoleRevealScreen* m_roleReveal = nullptr;
+    bool m_roleRevealShown = false;
 
     // GameScreen drzi pokazivac na ClientController, pa se pravi i brise
     // zajedno sa klijentskom sesijom (createClientSession / destroyClientSession).

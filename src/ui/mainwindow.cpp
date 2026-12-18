@@ -7,6 +7,7 @@
 #include "ui/StartScreen.h"
 #include "ui/VotingScreen.h"
 #include "ui/InstructionsScreen.h"
+#include "ui/RoleRevealScreen.h"
 
 #include "game/ChatMessage.h"
 #include "game/GameMap.h"
@@ -18,6 +19,7 @@
 
 #include <QMessageBox>
 #include <QStackedWidget>
+#include <QTimer>
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -93,6 +95,11 @@ void MainWindow::createClientSession()
     m_game = new GameScreen(m_ctrl.get(), m_stack);
     m_stack->addWidget(m_game);
 
+    m_roleRevealShown = false;
+
+    m_roleReveal = new RoleRevealScreen(m_stack);
+    m_stack->addWidget(m_roleReveal);
+
     connect(m_ctrl.get(), &ClientController::lobbyChanged,   this, &MainWindow::onLobbyChanged);
     connect(m_ctrl.get(), &ClientController::phaseChanged,   this, &MainWindow::onPhaseChanged);
     connect(m_ctrl.get(), &ClientController::gameOver,       this, &MainWindow::onGameOver);
@@ -103,6 +110,31 @@ void MainWindow::createClientSession()
             m_voting->chat(), &ChatWidget::appendMessage);
     connect(m_ctrl.get(), &ClientController::voteResult,
             m_voting, &VotingScreen::showResult);
+
+    connect(m_ctrl.get(), &ClientController::roleReceived,
+        this, [this](Role role) {
+    if (m_roleRevealShown || !m_roleReveal) {
+        return;
+    }
+
+    m_roleRevealShown = true;
+    m_roleReveal->setRole(role);
+    showScreen(m_roleReveal);
+
+    RoleRevealScreen* revealScreen = m_roleReveal;
+
+    QTimer::singleShot(4000, this, [this, revealScreen] {
+        // Proveravamo da li je ovo i dalje ista sesija.
+        if (!m_ctrl || m_roleReveal != revealScreen || !m_game) {
+            return;
+        }
+
+        if (m_ctrl->state()->phase() == GamePhase::Playing) {
+            showScreen(m_game);
+            m_game->setFocus();
+        }
+    });
+});
 }
 
 void MainWindow::destroyClientSession()
@@ -114,6 +146,12 @@ void MainWindow::destroyClientSession()
         m_game->deleteLater();
         m_game = nullptr;
     }
+
+    if (m_roleReveal) {
+    m_stack->removeWidget(m_roleReveal);
+    m_roleReveal->deleteLater();
+    m_roleReveal = nullptr;
+}
 
     if (m_ctrl) {
         // Prvo odvezujemo signale, da gasenje veze ne pozove nase slotove.
@@ -206,10 +244,11 @@ void MainWindow::onPhaseChanged(GamePhase ph)
         break;
 
     case GamePhase::Playing:
-        if (m_game) {
+        if (m_game && m_roleRevealShown &&
+            m_stack->currentWidget() != m_roleReveal) {
             showScreen(m_game);
-            m_game->setFocus();   // da WASD radi odmah
-        }
+            m_game->setFocus();
+        }   
         break;
 
     case GamePhase::Discussion:
