@@ -678,8 +678,17 @@ bool GameController::canCallEmergency( int playerId)
     }
 
     const Player* player = m_state->player(playerId);
+    if (player == nullptr || !player->isAlive()) {
+        return false;
+    }
 
-    return player != nullptr && player->isAlive();
+    // Hitni sastanak moze samo u blizini stola.
+    const GameMap* map = m_state->getMap();
+    if (map == nullptr) {
+        return false;
+    }
+
+    return player->isNear(map->emergencyButtonPos(), EMERGENCY_RANGE);
 }
 
 void GameController::handleEmergency(int playerId, const Message& msg)

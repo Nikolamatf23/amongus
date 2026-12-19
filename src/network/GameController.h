@@ -46,7 +46,7 @@ private:
     static constexpr double MOVE_SPEED         = 180.0; // px/s
 
 
-    static constexpr double EMERGENCY_RANGE    = 70.0;  // px
+    static constexpr double EMERGENCY_RANGE    = 150.0;  // px
 
     static constexpr double VENT_RANGE = 60.0;
 
