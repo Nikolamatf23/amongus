@@ -88,6 +88,7 @@ bool GameMap::load(const QString& backgroundPath, const QString& maskPath)
             {1534, 329},
             {1583, 288},
         };
+        loaded.m_emergencyPos = QPointF(1646, 360);
         for (const QPointF& position : spawnPoints) {
             if (loaded.isWalkable(position, PlacementRadius)) {
                 loaded.m_spawnPoints.append(position);
@@ -172,5 +173,11 @@ QVector<QPointF> GameMap::spawnPoints() const
 QVector<TaskStation> GameMap::taskStations() const
 {
     return m_stations;
+}
+
+// Vraća poziciju hitnog dugmeta (centar stola).
+QPointF GameMap::emergencyButtonPos() const
+{
+    return m_emergencyPos;
 }
 
