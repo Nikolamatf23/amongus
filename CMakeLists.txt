@@ -40,6 +40,9 @@ set(TASK_SOURCES
 
         src/game/tasks/HandleTask.h
         src/game/tasks/HandleTask.cpp
+
+        src/game/tasks/DataTask.h
+        src/game/tasks/DataTask.cpp
 )
 
 set(PROJECT_SOURCES
@@ -96,6 +99,9 @@ set(PROJECT_SOURCES
 
         src/ui/HandleTaskWidget.h
         src/ui/HandleTaskWidget.cpp
+
+        src/ui/DataTaskWidget.h
+        src/ui/DataTaskWidget.cpp
 
         # UI
 

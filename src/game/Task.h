@@ -13,7 +13,8 @@ enum class TaskType
     ConnectDotsTask,
     FuelTask,
     PotentiometerTask,
-    HandleTask
+    HandleTask,
+    DataTask
 };
 
 class Task : public QObject

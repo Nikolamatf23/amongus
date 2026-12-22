@@ -10,6 +10,7 @@
 #include "ui/FuelTaskWidget.h"
 #include "ui/PotentiometerTaskWidget.h"
 #include "ui/HandleTaskWidget.h"
+#include "ui/DataTaskWidget.h"
 
 TaskWidget::TaskWidget(QWidget* parent)
     : QWidget(parent)
@@ -46,6 +47,9 @@ TaskWidget* TaskWidget::create(
 
     case TaskType::HandleTask:
         return new HandleTaskWidget(parent);
+
+    case TaskType::DataTask:
+        return new DataTaskWidget(parent);
     }
 
     return nullptr;

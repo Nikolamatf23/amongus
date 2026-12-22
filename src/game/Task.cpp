@@ -6,6 +6,7 @@
 #include "game/tasks/FuelTask.h"
 #include "game/tasks/PotentiometerTask.h"
 #include "game/tasks/HandleTask.h"
+#include "game/tasks/DataTask.h"
 
 Task::Task(
     int id,
@@ -84,6 +85,11 @@ Task* Task::create(
             return new HandleTask(
                 id, name, stationPos, parent
             );
+
+        case TaskType::DataTask:
+            return new DataTask(
+                id, name, stationPos, parent
+            );
     }
 
     return nullptr;
@@ -110,6 +116,9 @@ QString Task::typeToString(TaskType type)
 
         case TaskType::HandleTask:
             return QStringLiteral("HandleTask");
+
+        case TaskType::DataTask:
+            return QStringLiteral("DataTask");
     }
 
     return QString();
@@ -153,6 +162,12 @@ bool Task::typeFromString(
     if (text == QLatin1String("HandleTask"))
     {
         out = TaskType::HandleTask;
+        return true;
+    }
+
+    if (text == QLatin1String("DataTask"))
+    {
+        out = TaskType::DataTask;
         return true;
     }
 

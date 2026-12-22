@@ -65,6 +65,11 @@ bool GameMap::load(const QString& backgroundPath, const QString& maskPath)
             QStringLiteral("Spusti rucicu"),
             TaskType::HandleTask,
             {870, 730}
+        },
+        {
+            QStringLiteral("Preuzmi podatke"),
+            TaskType::DataTask,
+            {1856, 1219}
         }
     };
 
