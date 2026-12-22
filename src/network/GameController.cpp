@@ -58,10 +58,11 @@ m_voting(nullptr)
     );
 
 
-    // kada tajmer m_meetingTimer zavrsava se meeting
+    // kada istekne tajmer m_meetingTimer: posle diskusije pocinje glasanje,
+    // a posle glasanja se zavrsava meeting (vidi onMeetingTimeout)
     connect(
         &m_meetingTimer, &QTimer::timeout,
-        this, &GameController::endMeeting
+        this, &GameController::onMeetingTimeout
     );
     connect(
     &m_stateSnapshotTimer,

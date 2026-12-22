@@ -18,7 +18,6 @@
 #include "game/Player.h"
 
 #include <QList>
-#include <QPixmap>
 #include <QTimer>
 #include <QWidget>
 
@@ -51,7 +50,7 @@ signals:
     void voteCast(int targetId);   // -1 = Skip
 
 protected:
-    // Crta pozadinsku sliku preko celog ekrana ("cover": bez razvlacenja, visak se odseca).
+    // Crta tamnu pozadinu sa zvezdama (bez slike).
     void paintEvent(QPaintEvent* event) override;
 
 private slots:
@@ -60,13 +59,18 @@ private slots:
 private:
     void castVote(int targetId);
     void updateTimerLabel();
+    // Ukljucuje/iskljucuje listu i dugmad i osvezava tekst iznad tajmera
+    // i ispod naslova "Igraci" (sta igrac trenutno moze da uradi).
+    void updateControls();
 
     QListWidget* m_playerList;
     QPushButton* m_voteBtn;
     QPushButton* m_skipBtn;
+    QLabel*      m_timerCaption;
     QLabel*      m_timerLabel;
     QLabel*      m_resultLabel;
     QLabel*      m_reasonLabel;
+    QLabel*      m_hintLabel;
     ChatWidget*  m_chat;
     QTimer       m_countdown;
 
@@ -74,10 +78,10 @@ private:
     int  m_secondsLeft = 0;
     bool m_iAmAlive = true;
     bool m_hasVoted = false;
-
-    QPixmap m_background;   // original iz :/ui/votingScreenBackground.png
-    QPixmap m_scaled;       // kes skalirane slike...
-    QSize   m_scaledFor;    // ...i velicina ekrana za koju je skalirana
+    // Faza Voting (glasanje otvoreno); u fazi Discussion je false.
+    bool m_votingOpen = false;
+    // Stigao je rezultat glasanja (showResult).
+    bool m_finished = false;
 };
 
 #endif // VOTINGSCREEN_H

@@ -244,11 +244,32 @@ void MainWindow::onPhaseChanged(GamePhase ph)
         break;
 
     case GamePhase::Playing:
+        if (m_game && m_stack->currentWidget() == m_voting) {
+            // Kraj sastanka: server salje VoteResult i odmah zatim Playing.
+            // Ostajemo na sastanku jos malo, da igraci vide ko je izbacen.
+            GameScreen* game = m_game;
+
+            QTimer::singleShot(VOTE_RESULT_DELAY_MS, this, [this, game] {
+                // Proveravamo da je ovo i dalje ista sesija (igrac nije izasao
+                // u meni), da smo jos na sastanku i da igra i dalje traje
+                // (nije u medjuvremenu pocela nova faza ili kraj igre).
+                if (!m_ctrl || m_game != game ||
+                    m_stack->currentWidget() != m_voting ||
+                    m_ctrl->state()->phase() != GamePhase::Playing) {
+                    return;
+                }
+
+                showScreen(m_game);
+                m_game->setFocus();
+            });
+            break;
+        }
+
         if (m_game && m_roleRevealShown &&
             m_stack->currentWidget() != m_roleReveal) {
             showScreen(m_game);
             m_game->setFocus();
-        }   
+        }
         break;
 
     case GamePhase::Discussion:
@@ -280,7 +301,27 @@ void MainWindow::onPhaseChanged(GamePhase ph)
 
 void MainWindow::onGameOver(Winner w)
 {
+    // Ekran se puni odmah (m_state je sada azuran, sa ulogama svih igraca),
+    // a prikazuje se odmah ili posle pauze.
     m_over->showResult(w, m_state->players());
+
+    if (m_game && m_stack->currentWidget() == m_voting) {
+        // Igra je zavrsena glasanjem: server salje VoteResult i odmah zatim GameOver.
+        // Ostajemo na sastanku jos malo, da igraci vide ko je izbacen.
+        GameScreen* game = m_game;
+
+        QTimer::singleShot(VOTE_RESULT_DELAY_MS, this, [this, game] {
+            // Ista sesija (igrac nije izasao u meni) i jos smo na sastanku.
+            if (!m_ctrl || m_game != game ||
+                m_stack->currentWidget() != m_voting) {
+                return;
+            }
+
+            showScreen(m_over);
+        });
+        return;
+    }
+
     showScreen(m_over);
 }
 

@@ -53,6 +53,11 @@ public:
     static constexpr quint16 TCP_PORT = 45454;
     static constexpr quint16 UDP_PORT = 45455;
 
+    // Koliko dugo (ms) posle glasanja ostaje VotingScreen sa rezultatom
+    // pre prelaska u igru ili na kraj igre. Server odmah posle VoteResult
+    // salje Playing (ili GameOver, ako je glasanje zavrsilo igru).
+    static constexpr int VOTE_RESULT_DELAY_MS = 4000;
+
 private slots:
     void onHost(const QString& name);
     void onJoin(const QString& name, const QString& ip);
