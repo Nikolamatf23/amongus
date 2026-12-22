@@ -184,6 +184,7 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
             ${PROJECT_SOURCES}
             src/ui/VentMapDialog.h
             src/ui/VentMapDialog.cpp
+            src/game/test_chatmessage.cpp
     )
 
 elseif(ANDROID)
@@ -248,6 +249,10 @@ find_package(Catch2 3 QUIET)
 if(Catch2_FOUND)
 
     add_executable(AmongUsTests
+
+            src/game/test_chatmessage.cpp
+            src/game/ChatMessage.cpp
+            src/game/ChatMessage.h
 
             src/game/test_player.cpp
             src/game/test_gamestate.cpp
