@@ -3,12 +3,35 @@
 #include <QLinearGradient>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QRandomGenerator>
 #include <QVariantAnimation>
 
 HandleTaskWidget::HandleTaskWidget(QWidget* parent)
     : TaskWidget(parent)
 {
     setFixedSize(560, 420);
+
+    for (int i = 0; i < HANDLE_COUNT; ++i)
+    {
+        m_y[i] = TRACK_TOP;
+        m_down[i] = false;
+        m_moving[i] = false;
+    }
+
+    // Nasumicno spusti START_DOWN razlicitih rucica
+    int placed = 0;
+
+    while (placed < START_DOWN)
+    {
+        const int index = QRandomGenerator::global()->bounded(HANDLE_COUNT);
+
+        if (!m_down[index])
+        {
+            m_down[index] = true;
+            m_y[index] = TRACK_BOTTOM;
+            ++placed;
+        }
+    }
 }
 
 double HandleTaskWidget::handleX(int index) const
@@ -18,19 +41,32 @@ double HandleTaskWidget::handleX(int index) const
     return firstX + index * SPACING;
 }
 
-double HandleTaskWidget::handleY(int index) const
+bool HandleTaskWidget::isSettledDown(int index) const
 {
-    return index == PLAYER_HANDLE ? m_playerY : TRACK_BOTTOM;
+    return m_down[index] && !m_moving[index];
 }
 
-bool HandleTaskWidget::isDown(int index) const
+int HandleTaskWidget::settledDownCount() const
 {
-    return index != PLAYER_HANDLE || m_completed;
+    int count = 0;
+
+    for (int i = 0; i < HANDLE_COUNT; ++i)
+    {
+        if (isSettledDown(i))
+            ++count;
+    }
+
+    return count;
 }
 
 QRectF HandleTaskWidget::gripRect(int index) const
 {
-    return QRectF(handleX(index) - 50, handleY(index) - 17, 100, 34);
+    return QRectF(
+        handleX(index) - GRIP_WIDTH / 2.0,
+        m_y[index] - GRIP_HEIGHT / 2.0,
+        GRIP_WIDTH,
+        GRIP_HEIGHT
+    );
 }
 
 void HandleTaskWidget::paintEvent(QPaintEvent* event)
@@ -95,7 +131,7 @@ void HandleTaskWidget::drawTitle(QPainter& painter) const
     painter.drawText(
         QRect(0, 58, width(), 30),
         Qt::AlignCenter,
-        tr("Klikni na ručicu koja nije spuštena.")
+        tr("Spusti sve ručice. Klik spušta ili podiže ručicu.")
     );
 
     painter.restore();
@@ -106,8 +142,8 @@ void HandleTaskWidget::drawHandle(QPainter& painter, int index) const
     painter.save();
 
     const double x = handleX(index);
-    const double y = handleY(index);
-    const bool down = isDown(index);
+    const double y = m_y[index];
+    const bool down = isSettledDown(index);
 
     // Lampica iznad rucice
     painter.setPen(QPen(QColor("#111820"), 2));
@@ -148,9 +184,6 @@ void HandleTaskWidget::drawHandle(QPainter& painter, int index) const
 
 void HandleTaskWidget::drawStatus(QPainter& painter) const
 {
-    if (!m_completed)
-        return;
-
     painter.save();
 
     QFont font = painter.font();
@@ -159,54 +192,84 @@ void HandleTaskWidget::drawStatus(QPainter& painter) const
     font.setBold(true);
 
     painter.setFont(font);
-    painter.setPen(QColor("#42E88D"));
 
-    painter.drawText(
-        QRect(0, 360, width(), 35),
-        Qt::AlignCenter,
-        tr("Gotovo!")
-    );
+    if (m_completed)
+    {
+        painter.setPen(QColor("#42E88D"));
+
+        painter.drawText(
+            QRect(0, 360, width(), 35),
+            Qt::AlignCenter,
+            tr("Gotovo!")
+        );
+    }
+    else
+    {
+        painter.setPen(QColor("#ABBACC"));
+
+        painter.drawText(
+            QRect(0, 360, width(), 35),
+            Qt::AlignCenter,
+            tr("Spušteno: %1 / %2").arg(settledDownCount()).arg(HANDLE_COUNT)
+        );
+    }
 
     painter.restore();
 }
 
 void HandleTaskWidget::mousePressEvent(QMouseEvent* event)
 {
-    if (m_clicked || event->button() != Qt::LeftButton)
+    if (m_completed || event->button() != Qt::LeftButton)
         return;
 
-    if (gripRect(PLAYER_HANDLE).contains(event->pos()))
+    for (int i = 0; i < HANDLE_COUNT; ++i)
     {
-        dropHandle();
+        if (!m_moving[i] && gripRect(i).contains(event->pos()))
+        {
+            moveHandle(i);
+            return;
+        }
     }
 }
 
-void HandleTaskWidget::dropHandle()
+void HandleTaskWidget::moveHandle(int index)
 {
-    m_clicked = true;
+    m_moving[index] = true;
+    m_down[index] = !m_down[index];
+
+    const double target = m_down[index] ? TRACK_BOTTOM : TRACK_TOP;
 
     auto* animation = new QVariantAnimation(this);
 
-    animation->setDuration(DROP_DURATION);
-    animation->setStartValue(TRACK_TOP);
-    animation->setEndValue(TRACK_BOTTOM);
-    animation->setEasingCurve(QEasingCurve::InQuad);
+    animation->setDuration(MOVE_DURATION);
+    animation->setStartValue(m_y[index]);
+    animation->setEndValue(target);
+    animation->setEasingCurve(
+        m_down[index] ? QEasingCurve::InQuad : QEasingCurve::OutQuad
+    );
 
     connect(animation, &QVariantAnimation::valueChanged,
-            this, [this](const QVariant& value) {
-        m_playerY = value.toDouble();
+            this, [this, index](const QVariant& value) {
+        m_y[index] = value.toDouble();
         update();
     });
 
     connect(animation, &QVariantAnimation::finished,
-            this, &HandleTaskWidget::complete);
+            this, [this, index, target]() {
+        m_y[index] = target;
+        m_moving[index] = false;
+        update();
+        checkSolved();
+    });
 
     animation->start(QAbstractAnimation::DeleteWhenStopped);
 }
 
-void HandleTaskWidget::complete()
+void HandleTaskWidget::checkSolved()
 {
-    m_playerY = TRACK_BOTTOM;
+    if (m_completed || settledDownCount() < HANDLE_COUNT)
+        return;
+
     m_completed = true;
 
     update();
