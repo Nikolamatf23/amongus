@@ -26,6 +26,17 @@ LobbyScreen::LobbyScreen(QWidget* parent)
     title->setFont(f);
 
     m_playerList->setSelectionMode(QAbstractItemView::NoSelection);
+    title->setObjectName(QStringLiteral("lobbyTitle"));
+    title->setText(tr("LOBBY"));
+    m_playerList->setIconSize(QSize(44, 44));
+    m_playerList->setFocusPolicy(Qt::NoFocus);
+    m_playerList->setMinimumHeight(380);
+
+    m_startBtn->setObjectName(QStringLiteral("startBtn"));
+    m_startBtn->setCursor(Qt::PointingHandCursor);
+    m_leaveBtn->setCursor(Qt::PointingHandCursor);
+    m_skinBtn->setCursor(Qt::PointingHandCursor);
+    m_skinBtn->setIconSize(QSize(30, 30));
 
     auto* buttons = new QHBoxLayout;
     buttons->addWidget(m_leaveBtn);
@@ -37,12 +48,24 @@ LobbyScreen::LobbyScreen(QWidget* parent)
     // Lista je providna, pa se kroz nju vidi panel (i slika ispod njega).
     auto* panel = new QFrame(this);
     panel->setObjectName(QStringLiteral("lobbyPanel"));
-    panel->setMinimumWidth(380);
+    panel->setMinimumWidth(560);
     panel->setStyleSheet(QStringLiteral(
-        "#lobbyPanel { background-color: rgba(0, 0, 0, 170); border-radius: 12px; }"
-        "#lobbyPanel QLabel { color: white; }"
-        "#lobbyPanel QListWidget { background: transparent; color: white;"
-        "                          border: 1px solid rgba(255, 255, 255, 80); border-radius: 6px; }"));
+        "#lobbyPanel { background: rgba(15, 23, 42, 215);"
+        "  border: 1px solid rgba(148, 163, 184, 70); border-radius: 14px; }"
+        "#lobbyPanel QLabel { color: #94A3B8; font-size: 13px; }"
+        "#lobbyPanel QLabel#lobbyTitle { color: white; font-size: 30px;"
+        "  font-weight: bold; letter-spacing: 3px; }"
+        "#lobbyPanel QListWidget { background: transparent; border: none;"
+        "  color: #E2E8F0; font-size: 18px; outline: none; }"
+        "#lobbyPanel QListWidget::item { background: rgba(51, 65, 85, 150);"
+        "  border-radius: 8px; padding: 6px 10px; margin: 3px 0px; }"
+        "#lobbyPanel QPushButton { background: transparent; color: #CBD5E1;"
+        "  border: 1px solid #64748B; border-radius: 10px;"
+        "  padding: 10px 20px; font-size: 15px; }"
+        "#lobbyPanel QPushButton:hover { background: rgba(100, 116, 139, 80); }"
+        "#lobbyPanel QPushButton#startBtn { background: #DC2626; color: white;"
+        "  border: none; padding: 10px 30px; font-weight: bold; }"
+        "#lobbyPanel QPushButton#startBtn:hover { background: #EF4444; }"));
 
     auto* box = new QVBoxLayout(panel);
     box->setContentsMargins(30, 24, 30, 24);
@@ -62,7 +85,7 @@ LobbyScreen::LobbyScreen(QWidget* parent)
     connect(m_skinBtn, &QPushButton::clicked, this, [this] {
         m_skinPicker->setCurrentSkin(m_mySkinId);
         m_skinPicker->adjustSize();
-        m_skinPicker->move(m_skinBtn->mapToGlobal(QPoint(0, m_skinBtn->height() + 4)));
+        m_skinPicker->move(m_skinBtn->mapToGlobal(QPoint(0, -m_skinPicker->height() - 4)));
         m_skinPicker->show();
     });
     connect(m_skinPicker, &SkinPicker::skinSelected, this, &LobbyScreen::skinChosen);
@@ -107,9 +130,8 @@ void LobbyScreen::updatePlayers(const QList<Player>& players)
 {
     m_playerList->clear();
     for (const Player& p : players) {
-        QPixmap swatch(14, 14);
-        swatch.fill(Qt::gray);
-        m_playerList->addItem(new QListWidgetItem(QIcon(swatch), p.name()));
+        m_playerList->addItem(new QListWidgetItem(
+            QIcon(SkinPicker::iconPath(p.skinId())), p.name()));
     }
 }
 
