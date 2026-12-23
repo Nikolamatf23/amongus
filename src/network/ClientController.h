@@ -52,6 +52,8 @@ public:
 
     void requestVent(int roomIndex);
     bool canVent() const;
+    void requestSabotage();
+    bool canSabotage() const;
 
 signals:
     void lobbyChanged();
@@ -84,6 +86,7 @@ private:
     bool m_canEmergency = false;
     bool m_nearVent = false;
     int  m_phaseSeconds = 0;
+    bool m_canSabotage = false;
 };
 
 #endif

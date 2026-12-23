@@ -23,6 +23,7 @@ enum class MessageType
     EmergencyMeeting,
     ChooseSkin,
     Vent,
+    Sabotage,
     Invalid
 };
 

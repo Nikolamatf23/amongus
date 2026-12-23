@@ -184,7 +184,6 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
             ${PROJECT_SOURCES}
             src/ui/VentMapDialog.h
             src/ui/VentMapDialog.cpp
-            src/game/test_chatmessage.cpp
     )
 
 elseif(ANDROID)

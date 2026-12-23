@@ -35,6 +35,7 @@ private:
     quint32 m_positionSnapshotTick = 0;
 
     double m_emergencyCooldown;
+    double m_sabotageCooldown = 0.0;
 
     //constexpr znači da vrednost mora biti poznata kada se program bude kompajlirao
     static constexpr double TASK_RANGE         = 35.0;  // px
@@ -63,6 +64,7 @@ private:
     bool canCallEmergency(int playerId);
     void handleStartGame(int playerId, const Message& msg);
     void handleVent(int playerId,const Message& msg);
+    void handleSabotage(int playerId);
 
     int nearestVent(const QPointF& pos) const;
 

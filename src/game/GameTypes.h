@@ -15,6 +15,7 @@ constexpr int MAP_HEIGHT=1472;
 constexpr double DISCUSSION_TIME    = 30.0;
 constexpr double VOTING_TIME        = 45.0;
 constexpr double EMERGENCY_COOLDOWN = 30.0;
+constexpr double SABOTAGE_COOLDOWN  = 120.0;
 
 
 enum class Role{

@@ -119,6 +119,18 @@ bool ClientController::canVent() const
 {
     return m_nearVent;
 }
+
+void ClientController::requestSabotage()
+{
+    if (!m_canSabotage) {
+        return;
+    }
+    sendMessage(MessageType::Sabotage);
+    m_canSabotage = false;   // sprecava dupli klik
+}
+
+bool ClientController::canSabotage()     const     {return m_canSabotage;}
+
 void ClientController::sendMessage(MessageType type, const QJsonObject& content)
 {
     m_client->send(Message(type, content));
@@ -188,6 +200,7 @@ void ClientController::onMessage(const Message& msg)
             m_killTargetId = content.value("killTargetId").toInt(-1);
             m_canEmergency = content.value("canEmergency").toBool(false);
             m_nearVent = content.value("nearVent").toBool(false);
+            m_canSabotage = content.value("canSabotage").toBool(false);
             emit stateChanged();
             break;
         }

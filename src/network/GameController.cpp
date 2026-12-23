@@ -11,6 +11,7 @@
 
 #include <QRandomGenerator>
 #include <QSet>
+#include <QtMath>
 
 #include "game/GameMap.h"
 #include "game/Task.h"
@@ -106,6 +107,7 @@ void GameController::startGame()
     }
     m_state->setPhase(GamePhase::Playing);
     m_emergencyCooldown = EMERGENCY_COOLDOWN;
+    m_sabotageCooldown = SABOTAGE_COOLDOWN;
 
     QJsonObject publicState = m_state->toJson();
     QJsonArray publicPlayers = publicState["players"].toArray();
@@ -262,6 +264,9 @@ void GameController::onMessage(int playerId, const Message& msg)
     case MessageType::Vote:
         handleVote(playerId, msg);
         break;
+        case MessageType::Sabotage:
+            handleSabotage(playerId);
+            break;
     case MessageType::ChatMessage:
         handleChat(playerId, msg);
         break;
@@ -415,6 +420,8 @@ void GameController::tick()
 
     m_emergencyCooldown =
         qMax(0.0, m_emergencyCooldown - dt);
+    m_sabotageCooldown =
+        qMax(0.0, m_sabotageCooldown - dt);
 
     const auto players = m_state->players();
     const QSize mapSize = map->size();
@@ -733,6 +740,27 @@ void GameController::handleVent(int playerId,const Message& msg)
     sendSnapshot();
 }
 
+void GameController::handleSabotage(int playerId)
+{
+    if (m_state->phase() != GamePhase::Playing) {
+        return;
+    }
+
+    const Player* player = m_state->player(playerId);
+
+    // Mrtav impostor (duh) takodje moze da sabotira.
+    if (player == nullptr || !player->isImpostor() ||
+        m_sabotageCooldown > 0.0) {
+        return;
+        }
+
+    m_sabotageCooldown = SABOTAGE_COOLDOWN;
+
+    // TODO: ovde ide efekat sabotaze.
+
+    sendSnapshot();
+}
+
 void GameController::startMeeting(int callerId, int bodyId)
 {
     if (m_state->phase() != GamePhase::Playing ||
@@ -1004,6 +1032,8 @@ void GameController::sendSnapshot()
         content["nearVent"] =
             isPlaying && receiver.isAlive() && receiver.isImpostor() &&
             nearestVent(receiver.pos()) >= 0;
+        content["canSabotage"] =
+            isPlaying && receiver.isImpostor() && m_sabotageCooldown <= 0.0;
 
         m_server->sendTo(
             receiver.id(),

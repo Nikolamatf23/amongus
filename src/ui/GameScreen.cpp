@@ -161,6 +161,7 @@ void GameScreen::setupUi()
     m_emergencyButton = new QPushButton(tr("Emergency"), buttonsOverlay);
     m_mapButton = new QPushButton(tr("Map (M)"), buttonsOverlay);
     m_ventButton = new QPushButton(tr("Vent (V)"), buttonsOverlay);
+    m_sabotageButton = new QPushButton(tr("Sabotage"), buttonsOverlay);
 
     m_useButton->setFocusPolicy(Qt::NoFocus);
     m_killButton->setFocusPolicy(Qt::NoFocus);
@@ -168,6 +169,8 @@ void GameScreen::setupUi()
     m_emergencyButton->setFocusPolicy(Qt::NoFocus);
     m_mapButton->setFocusPolicy(Qt::NoFocus);
     m_ventButton->setFocusPolicy(Qt::NoFocus);
+    m_sabotageButton->setFocusPolicy(Qt::NoFocus);
+
 
     auto* buttonsLayout = new QHBoxLayout;
     buttonsLayout->setAlignment(Qt::AlignCenter);
@@ -178,6 +181,7 @@ void GameScreen::setupUi()
     buttonsLayout->addWidget(m_emergencyButton);
     buttonsLayout->addWidget(m_mapButton);
     buttonsLayout->addWidget(m_ventButton);
+    buttonsLayout->addWidget(m_sabotageButton);
 
     auto* stackedLayout = new QStackedLayout(this);
     stackedLayout->setStackingMode(QStackedLayout::StackAll);
@@ -206,6 +210,8 @@ void GameScreen::setupUi()
         this, &GameScreen::onMapClicked);
     connect(m_ventButton,&QPushButton::clicked,
             this,&GameScreen::onVentClicked);
+    connect(m_sabotageButton, &QPushButton::clicked,
+        this, &GameScreen::onSabotageClicked);
 
     updateButtons();
 }
@@ -494,6 +500,13 @@ void GameScreen::updateButtons()
     }
 
     m_killButton->setVisible(isImpostor);
+    m_useButton->setVisible(!isImpostor);
+    m_sabotageButton->setVisible(isImpostor);
+    m_sabotageButton->setEnabled(connected && m_controller->canSabotage());
+    setButtonSprite(m_sabotageButton, ":/ui/sabotage_button.png",
+        QRect(0, 0, 168, 58),
+        QRect(0, 66, 168, 58));
+
 }
 
 void GameScreen::keyPressEvent(QKeyEvent* event)
@@ -518,6 +531,7 @@ void GameScreen::keyPressEvent(QKeyEvent* event)
     case Qt::Key_U: actionButton = m_useButton; break;
     case Qt::Key_R: actionButton = m_reportButton; break;
     case Qt::Key_V: actionButton = m_ventButton; break;
+        case Qt::Key_Q: actionButton = m_sabotageButton; break;
     }
 
     if (actionButton) {
@@ -706,6 +720,13 @@ void GameScreen::onEmergencyClicked()
         });
 
     dialog.exec();
+}
+
+void GameScreen::onSabotageClicked()
+{
+    if (m_controller != nullptr && m_controller->canSabotage()) {
+        m_controller->requestSabotage();
+    }
 }
 
 void GameScreen::onMapClicked()

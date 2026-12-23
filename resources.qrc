@@ -60,5 +60,6 @@
         <file alias="spaceship_background.jpg">resources/ui/spaceship_background.jpg</file>
         <file alias="crewmate_buttons.png">resources/ui/crewmate_buttons.png</file>
         <file alias="impostor_buttons.png">resources/ui/impostor_buttons.png</file>
+        <file alias="sabotage_button.png">resources/ui/sabotage_button.png</file>
     </qresource>
 </RCC>

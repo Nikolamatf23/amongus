@@ -44,6 +44,7 @@ private slots:
     void onReportClicked();
     void onEmergencyClicked();
     void onVentClicked();
+    void onSabotageClicked();
 
 private:
     void setupUi();
@@ -78,6 +79,7 @@ private:
     QPushButton* m_emergencyButton = nullptr;
     QPushButton* m_mapButton = nullptr;
     QPushButton* m_ventButton = nullptr;
+    QPushButton* m_sabotageButton = nullptr;
 
     QSet<int> m_pressedKeys;
     QPointF m_lastSentDirection;
