@@ -747,16 +747,62 @@ void GameController::handleSabotage(int playerId)
     }
 
     const Player* player = m_state->player(playerId);
+    const GameMap* map = m_state->getMap();
 
     // Mrtav impostor (duh) takodje moze da sabotira.
     if (player == nullptr || !player->isImpostor() ||
-        m_sabotageCooldown > 0.0) {
+        m_sabotageCooldown > 0.0 ||
+        map == nullptr || map->taskStations().isEmpty()) {
         return;
         }
 
     m_sabotageCooldown = SABOTAGE_COOLDOWN;
 
-    // TODO: ovde ide efekat sabotaze.
+    const QVector<TaskStation> stations = map->taskStations();
+    const auto players = m_state->players();
+
+    // Novi ID mora biti veci od svih postojecih.
+    int nextTaskId = 1;
+    for (const Player& p : players) {
+        for (const Task* t : p.tasks()) {
+            nextTaskId = qMax(nextTaskId, t->id() + 1);
+        }
+    }
+
+    // Svaki clan posade, ziv ili mrtav, dobija jedan novi task.
+    for (const Player& copy : players) {
+        Player* crew = m_state->player(copy.id());
+
+        if (crew->isImpostor()) {
+            continue;
+        }
+
+        // Stanice na kojima igrac nema nezavrsen task.
+        QVector<TaskStation> freeStations;
+        for (const TaskStation& station : stations) {
+            bool busy = false;
+            for (const Task* t : crew->tasks()) {
+                if (!t->isCompleted() && t->stationPos() == station.pos) {
+                    busy = true;
+                }
+            }
+            if (!busy) {
+                freeStations.append(station);
+            }
+        }
+
+        // Ako su sve zauzete, biramo bilo koju.
+        const QVector<TaskStation>& choices =
+            freeStations.isEmpty() ? stations : freeStations;
+
+        const TaskStation& station = choices[
+            QRandomGenerator::global()->bounded(
+                static_cast<int>(choices.size()))];
+
+        crew->assignTask(Task::create(
+            station.type, nextTaskId++, station.name, station.pos));
+    }
+
 
     sendSnapshot();
 }
